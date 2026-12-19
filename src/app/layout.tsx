@@ -41,7 +41,7 @@ export default function RootLayout({
                 <span>4K Laser • Dolby Atmos • 35mm Archival</span>
               </div>
               <p className="font-mono text-[11px] text-zinc-600">
-                Server-authoritative 10-min seat holds • Stripe Test Mode Webhooks
+                Curated Screenings • Instant Digital Passes
               </p>
             </div>
           </footer>

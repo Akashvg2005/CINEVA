@@ -71,16 +71,16 @@ export function MoodRecommendations() {
           <div>
             <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.25em] text-amber-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Embedding Taste Engine
+              Personal Curator
             </p>
             <h2 className="mt-1 font-serif text-3xl font-semibold text-white">
               Curated For Your Mood
             </h2>
             <p className="mt-1 text-xs text-zinc-400">
-              Ranked via cosine similarity over mood tags
+              Tailored to your mood
               {watchedCount > 0
-                ? ` and your ${watchedCount} confirmed screening${watchedCount > 1 ? "s" : ""}`
-                : " (sign in to blend your watch history)"}
+                ? ` and your ${watchedCount} confirmed visit${watchedCount > 1 ? "s" : ""}`
+                : ""}
               .
             </p>
           </div>

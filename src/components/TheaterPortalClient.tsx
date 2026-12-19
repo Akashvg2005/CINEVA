@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Building2,
   CalendarPlus,
   DollarSign,
+  ExternalLink,
   Loader2,
   Monitor,
   Plus,
@@ -98,6 +100,15 @@ export function TheaterPortalClient() {
   const [newScreenRows, setNewScreenRows] = useState(7);
   const [newScreenCols, setNewScreenCols] = useState(10);
 
+  const [schedulingShow, setSchedulingShow] = useState(false);
+  const [scheduleFeedback, setScheduleFeedback] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const [savingShowId, setSavingShowId] = useState<string | null>(null);
+  const [deletingShowId, setDeletingShowId] = useState<string | null>(null);
+  const [addingScreen, setAddingScreen] = useState(false);
+
   // Inline edits per showtime
   const [drafts, setDrafts] = useState<Record<string, ShowDraft>>({});
 
@@ -107,9 +118,15 @@ export function TheaterPortalClient() {
       if (!res.ok) return;
       const json: TheaterOverview = await res.json();
       setData(json);
-      setMovieId((p) => p || json.movies[0]?.id || "");
-      setScreenId((p) => p || json.screens[0]?.id || "");
-      setNewScreenCinemaId((p) => p || json.cinemas[0]?.id || "");
+      setMovieId((p) =>
+        p && json.movies.some((m) => m.id === p) ? p : (json.movies[0]?.id ?? "")
+      );
+      setScreenId((p) =>
+        p && json.screens.some((s) => s.id === p) ? p : (json.screens[0]?.id ?? "")
+      );
+      setNewScreenCinemaId((p) =>
+        p && json.cinemas.some((c) => c.id === p) ? p : (json.cinemas[0]?.id ?? "")
+      );
 
       const nextDrafts: Record<string, ShowDraft> = {};
       for (const sh of json.shows) {
@@ -139,30 +156,74 @@ export function TheaterPortalClient() {
     e.preventDefault();
     setStatusMsg(null);
     setErrorMsg(null);
+    setScheduleFeedback(null);
 
-    const res = await fetch("/api/theater/shows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        movieId,
-        screenId,
-        startTime: new Date(startLocal).toISOString(),
-        format,
-        language,
-        priceTiers: {
-          STANDARD: Math.round(stdPrice * 100),
-          PREMIUM: Math.round(premPrice * 100),
-          VIP: Math.round(vipPrice * 100),
-        },
-      }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setErrorMsg(d.error || "Could not schedule screening.");
+    if (!movieId) {
+      const msg = "Please select a movie to schedule.";
+      setErrorMsg(msg);
+      setScheduleFeedback({ ok: false, text: msg });
       return;
     }
-    setStatusMsg("New screening published.");
-    await loadData();
+    if (!screenId) {
+      const msg = "Please add an auditorium screen before scheduling.";
+      setErrorMsg(msg);
+      setScheduleFeedback({ ok: false, text: msg });
+      return;
+    }
+
+    const parsedDate = new Date(startLocal);
+    if (!startLocal || Number.isNaN(parsedDate.getTime())) {
+      const msg = "Please enter a valid date and time.";
+      setErrorMsg(msg);
+      setScheduleFeedback({ ok: false, text: msg });
+      return;
+    }
+
+    const stdCents = Math.round((Number(stdPrice) || 0) * 100);
+    const premCents = Math.round((Number(premPrice) || 0) * 100);
+    const vipCents = Math.round((Number(vipPrice) || 0) * 100);
+    if (stdCents < 100 || premCents < 100 || vipCents < 100) {
+      const msg = "Ticket prices must be at least $1.00 for every tier.";
+      setErrorMsg(msg);
+      setScheduleFeedback({ ok: false, text: msg });
+      return;
+    }
+
+    setSchedulingShow(true);
+    try {
+      const res = await fetch("/api/theater/shows", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          movieId,
+          screenId,
+          startTime: parsedDate.toISOString(),
+          format: format.trim() || "IMAX",
+          language: language.trim() || "English",
+          priceTiers: {
+            STANDARD: stdCents,
+            PREMIUM: premCents,
+            VIP: vipCents,
+          },
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = d.error || "Could not schedule screening.";
+        setErrorMsg(msg);
+        setScheduleFeedback({ ok: false, text: msg });
+        return;
+      }
+      setStatusMsg("New screening published.");
+      setScheduleFeedback({ ok: true, text: "New screening published." });
+      await loadData();
+    } catch {
+      const msg = "Network error while scheduling screening.";
+      setErrorMsg(msg);
+      setScheduleFeedback({ ok: false, text: msg });
+    } finally {
+      setSchedulingShow(false);
+    }
   };
 
   const handleSaveShow = async (showId: string) => {
@@ -171,72 +232,100 @@ export function TheaterPortalClient() {
     setStatusMsg(null);
     setErrorMsg(null);
 
-    const res = await fetch("/api/theater/shows", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        showId,
-        startTime: new Date(draft.startTimeLocal).toISOString(),
-        format: draft.format,
-        language: draft.language,
-        priceTiers: {
-          STANDARD: Math.round(draft.STANDARD * 100),
-          PREMIUM: Math.round(draft.PREMIUM * 100),
-          VIP: Math.round(draft.VIP * 100),
-        },
-      }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setErrorMsg(d.error || "Could not update screening.");
+    const parsedDate = new Date(draft.startTimeLocal);
+    if (!draft.startTimeLocal || Number.isNaN(parsedDate.getTime())) {
+      setErrorMsg("Please enter a valid screening date and time.");
       return;
     }
-    setStatusMsg("Screening timing & pricing updated.");
-    await loadData();
+
+    setSavingShowId(showId);
+    try {
+      const res = await fetch("/api/theater/shows", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          showId,
+          startTime: parsedDate.toISOString(),
+          format: draft.format.trim() || "2D",
+          language: draft.language.trim() || "English",
+          priceTiers: {
+            STANDARD: Math.max(100, Math.round((Number(draft.STANDARD) || 1) * 100)),
+            PREMIUM: Math.max(100, Math.round((Number(draft.PREMIUM) || 1) * 100)),
+            VIP: Math.max(100, Math.round((Number(draft.VIP) || 1) * 100)),
+          },
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(d.error || "Could not update screening.");
+        return;
+      }
+      setStatusMsg("Screening timing & pricing updated.");
+      await loadData();
+    } catch {
+      setErrorMsg("Network error while saving changes.");
+    } finally {
+      setSavingShowId(null);
+    }
   };
 
   const handleDeleteShow = async (showId: string) => {
     setStatusMsg(null);
     setErrorMsg(null);
-
-    const res = await fetch("/api/theater/shows", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ showId }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setErrorMsg(d.error || "Could not remove screening.");
-      return;
+    setDeletingShowId(showId);
+    try {
+      const res = await fetch("/api/theater/shows", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ showId }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(d.error || "Could not remove screening.");
+        return;
+      }
+      setStatusMsg("Screening cancelled.");
+      await loadData();
+    } catch {
+      setErrorMsg("Network error while removing screening.");
+    } finally {
+      setDeletingShowId(null);
     }
-    setStatusMsg("Screening cancelled.");
-    await loadData();
   };
 
   const handleCreateScreen = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
     setErrorMsg(null);
-
-    const res = await fetch("/api/theater/screens", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        cinemaId: newScreenCinemaId,
-        name: newScreenName,
-        format: newScreenFormat,
-        rowsCount: Number(newScreenRows),
-        colsCount: Number(newScreenCols),
-      }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      setErrorMsg(d.error || "Failed to add screen.");
-      return;
+    setAddingScreen(true);
+    try {
+      const res = await fetch("/api/theater/screens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cinemaId: newScreenCinemaId,
+          name: newScreenName.trim(),
+          format: newScreenFormat.trim(),
+          rowsCount: Number(newScreenRows),
+          colsCount: Number(newScreenCols),
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(d.error || "Failed to add screen.");
+        return;
+      }
+      setNewScreenName("");
+      if (d.screen?.id) {
+        setScreenId(d.screen.id);
+      }
+      setStatusMsg(`Added auditorium (${d.seatCount} seats ready).`);
+      await loadData();
+    } catch {
+      setErrorMsg("Network error while creating screen.");
+    } finally {
+      setAddingScreen(false);
     }
-    setNewScreenName("");
-    setStatusMsg(`Added auditorium (${d.seatCount} 3D seats generated).`);
-    await loadData();
   };
 
   if (loading) {
@@ -363,18 +452,31 @@ export function TheaterPortalClient() {
                       </div>
 
                       <div className="flex items-center gap-2">
+                        <Link
+                          href={`/shows/${sh.id}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-zinc-200 hover:bg-white/15 transition"
+                        >
+                          <ExternalLink className="h-3 w-3" /> Seats
+                        </Link>
                         <button
                           type="button"
+                          disabled={savingShowId === sh.id}
                           onClick={() => handleSaveShow(sh.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-sky-400/20 border border-sky-400/40 px-3 py-1 text-xs font-medium text-sky-200 hover:bg-sky-400/30 transition"
+                          className="inline-flex items-center gap-1 rounded-full bg-sky-400/20 border border-sky-400/40 px-3 py-1 text-xs font-medium text-sky-200 hover:bg-sky-400/30 transition disabled:opacity-50"
                         >
-                          <Save className="h-3 w-3" /> Save
+                          {savingShowId === sh.id ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Save className="h-3 w-3" />
+                          )}
+                          Save
                         </button>
                         <button
                           type="button"
+                          disabled={deletingShowId === sh.id}
                           onClick={() => handleDeleteShow(sh.id)}
                           title="Cancel screening"
-                          className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition disabled:opacity-50"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -529,6 +631,8 @@ export function TheaterPortalClient() {
                 STD ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={stdPrice}
                   onChange={(e) => setStdPrice(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -538,6 +642,8 @@ export function TheaterPortalClient() {
                 PREM ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={premPrice}
                   onChange={(e) => setPremPrice(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -547,6 +653,8 @@ export function TheaterPortalClient() {
                 VIP ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={vipPrice}
                   onChange={(e) => setVipPrice(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -554,11 +662,25 @@ export function TheaterPortalClient() {
               </label>
             </div>
 
+            {scheduleFeedback && (
+              <div
+                className={`rounded-xl border px-3 py-2 text-xs ${
+                  scheduleFeedback.ok
+                    ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                    : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                }`}
+              >
+                {scheduleFeedback.text}
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-full bg-sky-400 py-2.5 text-xs font-semibold text-black hover:bg-sky-300 transition"
+              disabled={schedulingShow}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-sky-400 py-2.5 text-xs font-semibold text-black hover:bg-sky-300 transition disabled:opacity-50"
             >
-              Publish Showtime
+              {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {schedulingShow ? "Publishing..." : "Publish Showtime"}
             </button>
           </form>
 
@@ -623,9 +745,11 @@ export function TheaterPortalClient() {
             </div>
             <button
               type="submit"
-              className="w-full rounded-full border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition"
+              disabled={addingScreen}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition disabled:opacity-50"
             >
-              Generate 3D Auditorium Screen
+              {addingScreen && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {addingScreen ? "Creating Screen..." : "Add Auditorium Screen"}
             </button>
           </form>
         </div>

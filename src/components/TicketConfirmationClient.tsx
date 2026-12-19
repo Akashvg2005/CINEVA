@@ -237,10 +237,10 @@ export function TicketConfirmationClient({
       <div className="mx-auto max-w-xl px-4 pt-36 pb-20 text-center space-y-5">
         <Loader2 className="mx-auto h-9 w-9 animate-spin text-amber-400" />
         <h1 className="font-serif text-3xl text-white">
-          Awaiting Stripe Webhook Confirmation
+          Confirming Your Payment
         </h1>
         <p className="text-sm text-zinc-400">
-          Your booking <span className="font-mono text-white">{booking.bookingCode}</span> is pending payment verification from Stripe. This page refreshes automatically.
+          Your booking <span className="font-mono text-white">{booking.bookingCode}</span> is being verified. Your pass will appear here automatically.
         </p>
       </div>
     );

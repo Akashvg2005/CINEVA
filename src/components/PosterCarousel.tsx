@@ -137,7 +137,9 @@ export function PosterCarousel({
 
       {/* Genre-filtered All Films Grid */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h3 className="font-serif text-2xl text-white">All 10 Screenings</h3>
+        <h3 className="font-serif text-2xl text-white">
+          All {movies.length} Screenings
+        </h3>
         <div className="flex flex-wrap gap-2">
           {genres.map((genre) => (
             <button

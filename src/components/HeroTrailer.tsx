@@ -50,7 +50,6 @@ export function HeroTrailer({
   const { reducedMotion } = useMotionPreference();
   const [isPlaying, setIsPlaying] = useState(true);
   const [showYoutubeEmbed, setShowYoutubeEmbed] = useState(false);
-  const [reelChapter, setReelChapter] = useState<"ACT I" | "ACT II" | "TITLE">("ACT I");
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const isPlayingRef = useRef(isPlaying);
   const onSelectIndexRef = useRef(onSelectIndex);
@@ -104,21 +103,19 @@ export function HeroTrailer({
       }
 
       // Film-style camera slow anamorphic push-in & lateral dolly
-      tl.call(() => setReelChapter("ACT I"), [], 0)
-        .to(cameraRef.current, {
-          scale: 1.06,
-          x: -10,
-          y: 4,
-          duration: 3.4,
-          ease: "sine.inOut",
-        })
+      tl.to(cameraRef.current, {
+        scale: 1.06,
+        x: -10,
+        y: 4,
+        duration: 3.4,
+        ease: "sine.inOut",
+      })
         .to(
           progressBarRef.current,
           { scaleX: 1, duration: 11, ease: "none" },
           0
         )
         // Scene II: Slow lateral dolly & subtle foreground bokeh drift
-        .call(() => setReelChapter("ACT II"), [], 3.8)
         .to(
           cameraRef.current,
           {
@@ -141,7 +138,6 @@ export function HeroTrailer({
           1.0
         )
         // Scene III: Title card hold before cut
-        .call(() => setReelChapter("TITLE"), [], 7.8)
         .to(
           cameraRef.current,
           {
@@ -252,7 +248,7 @@ export function HeroTrailer({
               }}
             >
               <Sparkles className="h-3 w-3" />
-              Featured Trailer • {reelChapter}
+              Featured Screening
             </span>
             <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-zinc-300">
               {movie.rating}

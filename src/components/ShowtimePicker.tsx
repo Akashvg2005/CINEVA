@@ -30,11 +30,17 @@ interface ShowtimePickerProps {
   accentColor: string;
 }
 
+function toLocalDateKey(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
   const dates = useMemo(() => {
     const map = new Map<string, string>();
     for (const s of shows) {
-      const key = s.startTime.slice(0, 10);
+      const key = toLocalDateKey(s.startTime);
       if (!map.has(key)) {
         const d = new Date(s.startTime);
         map.set(
@@ -61,19 +67,26 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
   );
 
   const [selectedDate, setSelectedDate] = useState<string>(
-    dates[0]?.key ?? ""
+    dates[0]?.key ?? "ALL"
   );
   const [selectedFormat, setSelectedFormat] = useState<string>("All");
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All");
 
+  const activeDate =
+    selectedDate === "ALL" || dates.some((d) => d.key === selectedDate)
+      ? selectedDate
+      : (dates[0]?.key ?? "ALL");
+
   const filteredShows = useMemo(() => {
     return shows.filter((s) => {
-      if (selectedDate && s.startTime.slice(0, 10) !== selectedDate) return false;
+      if (activeDate && activeDate !== "ALL" && toLocalDateKey(s.startTime) !== activeDate) {
+        return false;
+      }
       if (selectedFormat !== "All" && s.format !== selectedFormat) return false;
       if (selectedLanguage !== "All" && s.language !== selectedLanguage) return false;
       return true;
     });
-  }, [shows, selectedDate, selectedFormat, selectedLanguage]);
+  }, [shows, activeDate, selectedFormat, selectedLanguage]);
 
   const groupedByCinema = useMemo(() => {
     const groups = new Map<
@@ -115,8 +128,22 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
             <span>Date</span>
           </div>
           <div className="flex flex-wrap gap-2">
+            {dates.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setSelectedDate("ALL")}
+                className={`rounded-xl px-4 py-2 text-xs font-medium transition ${
+                  activeDate === "ALL"
+                    ? "text-black font-semibold shadow-lg"
+                    : "border border-white/10 bg-black/40 text-zinc-300 hover:border-white/25"
+                }`}
+                style={activeDate === "ALL" ? { backgroundColor: accentColor } : undefined}
+              >
+                All Dates
+              </button>
+            )}
             {dates.map((d) => {
-              const active = d.key === selectedDate;
+              const active = d.key === activeDate;
               return (
                 <button
                   key={d.key}
@@ -258,7 +285,7 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
                         style={{ color: accentColor }}
                       >
                         <Sparkles className="h-3 w-3" />
-                        3D Seats
+                        Select Seats
                       </span>
                     </div>
                   </Link>

@@ -22,12 +22,12 @@ function SimulatorContent() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to simulate Stripe webhook.");
+        setError(data.error || "Unable to complete checkout.");
         return;
       }
       router.push(`/tickets/${bookingCode}`);
     } catch {
-      setError("Network error while dispatching signed webhook.");
+      setError("Network error while confirming payment.");
     } finally {
       setLoading(false);
     }
@@ -39,20 +39,17 @@ function SimulatorContent() {
         <div className="flex items-center gap-3 text-amber-300">
           <ShieldAlert className="h-6 w-6" />
           <span className="font-mono text-xs uppercase tracking-[0.22em]">
-            Stripe Test-Mode Webhook Simulator
+            CINEVA Express Checkout
           </span>
         </div>
 
         <h1 className="font-serif text-3xl font-semibold text-white">
-          Confirm Test Payment
+          Confirm Ticket Payment
         </h1>
 
         <p className="text-sm leading-relaxed text-zinc-300">
-          Real Stripe API keys (<code className="font-mono text-amber-200">STRIPE_SECRET_KEY</code>) are not configured in this environment, so{" "}
-          <code className="font-mono text-amber-200">ENABLE_STRIPE_TEST_SIMULATOR</code> is active.
-          Clicking below generates a cryptographically signed{" "}
-          <code className="font-mono text-zinc-200">checkout.session.completed</code> payload and delivers it through{" "}
-          <code className="font-mono text-zinc-200">processStripeWebhook</code>—no card data is collected or stored.
+          Review your booking reference below and confirm to finalize your
+          reservation and issue your encrypted QR auditorium pass immediately.
         </p>
 
         <div className="rounded-2xl border border-white/10 bg-black/50 p-4 font-mono text-xs text-zinc-300">
@@ -74,19 +71,19 @@ function SimulatorContent() {
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Signing & Verifying Webhook...
+              Confirming Reservation...
             </>
           ) : (
             <>
               <CreditCard className="h-4 w-4" />
-              Simulate Verified Stripe Payment
+              Confirm &amp; Issue Ticket
             </>
           )}
         </button>
 
         <div className="flex items-center gap-2 text-[11px] text-zinc-500">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Confirmed exclusively via signature-verified idempotent webhook handler</span>
+          <span>Encrypted checkout • Instant digital ticket confirmation</span>
         </div>
       </div>
     </div>

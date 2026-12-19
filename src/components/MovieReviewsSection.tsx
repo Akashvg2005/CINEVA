@@ -65,9 +65,9 @@ export function MovieReviewsSection({
       >
         <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.22em]" style={{ color: accentColor }}>
           <Sparkles className="h-4 w-4" />
-          <span>AI Spoiler-Free Summary</span>
+          <span>Audience Consensus</span>
           <span className="ml-auto flex items-center gap-1 text-[10px] text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" /> Spoilers Stripped
+            <ShieldCheck className="h-3.5 w-3.5" /> Spoiler-Free
           </span>
         </div>
         <p className="text-sm sm:text-base leading-relaxed text-zinc-200">

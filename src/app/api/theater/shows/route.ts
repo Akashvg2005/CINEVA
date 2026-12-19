@@ -1,8 +1,14 @@
 import crypto from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireTheaterOwnerSession } from "@/lib/admin-auth";
-import { getShowById, listScreensMap, type ShowDoc } from "@/lib/db";
+import {
+  getMovieById,
+  getShowById,
+  listScreensMap,
+  type ShowDoc,
+} from "@/lib/db";
 import { COLLECTIONS, getFirestoreDb } from "@/lib/firebase-admin";
 import {
   adminCreateShowSchema,
@@ -28,18 +34,40 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = adminCreateShowSchema.safeParse(body);
     if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
       return NextResponse.json(
-        { error: "Invalid screening input", issues: parsed.error.flatten() },
+        {
+          error: firstIssue
+            ? `Invalid screening input (${firstIssue.path.join(".")}: ${firstIssue.message})`
+            : "Invalid screening input",
+          issues: parsed.error.flatten(),
+        },
         { status: 400 }
       );
     }
 
-    const allowed = await canManageScreen(
-      parsed.data.screenId,
-      guard.role,
-      guard.managedCinemaIds
-    );
-    if (!allowed) {
+    const [movie, screensMap] = await Promise.all([
+      getMovieById(parsed.data.movieId),
+      listScreensMap(),
+    ]);
+    if (!movie) {
+      return NextResponse.json(
+        { error: "Selected movie was not found." },
+        { status: 404 }
+      );
+    }
+    const screen = screensMap.get(parsed.data.screenId);
+    if (!screen) {
+      return NextResponse.json(
+        { error: "Selected auditorium screen was not found." },
+        { status: 404 }
+      );
+    }
+
+    if (
+      guard.role !== "ADMIN" &&
+      !guard.managedCinemaIds.includes(screen.cinemaId)
+    ) {
       return NextResponse.json(
         { error: "You do not manage the selected screen." },
         { status: 403 }
@@ -52,13 +80,14 @@ export async function POST(request: Request) {
       movieId: parsed.data.movieId,
       screenId: parsed.data.screenId,
       startTime: new Date(parsed.data.startTime).toISOString(),
-      format: parsed.data.format,
-      language: parsed.data.language,
+      format: parsed.data.format.trim(),
+      language: parsed.data.language.trim(),
       priceTiers: parsed.data.priceTiers,
     };
 
     const db = getFirestoreDb();
     await db.collection(COLLECTIONS.shows).doc(id).set(show);
+    revalidatePath(`/movies/${movie.slug}`);
 
     return NextResponse.json({ show }, { status: 201 });
   } catch (err) {

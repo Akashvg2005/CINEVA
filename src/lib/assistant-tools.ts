@@ -510,7 +510,7 @@ export async function runBookingAssistantTurn(params: {
             expiresAt: holdRes.expiresAt,
             checkoutPath: holdRes.checkoutPath,
           },
-          reply: `Done! I've locked seats **${holdRes.seatCodes.join(", ")}** for **${params.pendingProposal.movieTitle}** (${params.pendingProposal.timeLabel}) for 10 minutes. I cannot process payments directly—please click **Open 3D Seat Map & Checkout** below to complete payment securely via Stripe.`,
+          reply: `Done! I've locked seats **${holdRes.seatCodes.join(", ")}** for **${params.pendingProposal.movieTitle}** (${params.pendingProposal.timeLabel}) for 10 minutes. I cannot process payments directly—please click **Open 3D Seat Map & Checkout** below to complete your payment.`,
         };
       }
     }

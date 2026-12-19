@@ -103,7 +103,7 @@ export async function GET() {
 
     const shows = allShows
       .filter((s) => s.startTime >= cutoffIso)
-      .slice(0, 60)
+      .slice(0, 300)
       .map((s) => {
         const movie = moviesMap.get(s.movieId);
         const screen = screensMap.get(s.screenId);

@@ -150,7 +150,7 @@ export function BookingAssistant() {
                     CINEVA Concierge
                   </h2>
                   <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
-                    Tool-Calling AI • Confirmation Guarded
+                    Personal Ticket Concierge
                   </p>
                 </div>
               </div>
@@ -182,19 +182,6 @@ export function BookingAssistant() {
                   >
                     {msg.content}
                   </div>
-
-                  {msg.toolsUsed && msg.toolsUsed.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {msg.toolsUsed.map((tool, i) => (
-                        <span
-                          key={`${tool}-${i}`}
-                          className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-zinc-400"
-                        >
-                          fn:{tool}
-                        </span>
-                      ))}
-                    </div>
-                  )}
 
                   {msg.pendingProposal && (
                     <div className="mt-2 w-[90%] rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3 space-y-2">

@@ -58,11 +58,19 @@ interface OverviewData {
   }>;
 }
 
+function toLocalDatetimeInput(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours()
+  )}:${pad(d.getMinutes())}`;
+}
+
 export function AdminDashboardClient() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"analytics" | "movies" | "shows">("analytics");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [schedulingShow, setSchedulingShow] = useState(false);
 
   // New Movie Form
   const [mTitle, setMTitle] = useState("");
@@ -80,8 +88,8 @@ export function AdminDashboardClient() {
   const [sScreenId, setSScreenId] = useState("");
   const [sDateTime, setSDateTime] = useState(() => {
     const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    d.setMinutes(0, 0, 0);
-    return d.toISOString().slice(0, 16);
+    d.setHours(19, 30, 0, 0);
+    return toLocalDatetimeInput(d);
   });
   const [sFormat, setSFormat] = useState("IMAX");
   const [sLanguage, setSLanguage] = useState("English");
@@ -100,8 +108,16 @@ export function AdminDashboardClient() {
       if (!res.ok) return;
       const json: OverviewData = await res.json();
       setData(json);
-      setSMovieId((prev) => prev || json.movies[0]?.id || "");
-      setSScreenId((prev) => prev || json.screens[0]?.id || "");
+      setSMovieId((prev) =>
+        prev && json.movies.some((m) => m.id === prev)
+          ? prev
+          : (json.movies[0]?.id ?? "")
+      );
+      setSScreenId((prev) =>
+        prev && json.screens.some((s) => s.id === prev)
+          ? prev
+          : (json.screens[0]?.id ?? "")
+      );
       const drafts: Record<
         string,
         { STANDARD: number; PREMIUM: number; VIP: number }
@@ -158,7 +174,7 @@ export function AdminDashboardClient() {
       setMTagline("");
       setMSynopsis("");
       setMDirector("");
-      setStatusMessage("Movie published and indexed with semantic embedding.");
+      setStatusMessage("Movie published to catalog.");
       await loadOverview();
     } else {
       const err = await res.json().catch(() => ({}));
@@ -169,28 +185,48 @@ export function AdminDashboardClient() {
   const handleCreateShow = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
-    const res = await fetch("/api/admin/shows", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        movieId: sMovieId,
-        screenId: sScreenId,
-        startTime: new Date(sDateTime).toISOString(),
-        format: sFormat,
-        language: sLanguage,
-        priceTiers: {
-          STANDARD: Math.round(sStandard * 100),
-          PREMIUM: Math.round(sPremium * 100),
-          VIP: Math.round(sVip * 100),
-        },
-      }),
-    });
-    if (res.ok) {
-      setStatusMessage("Showtime scheduled.");
-      await loadOverview();
-    } else {
-      const err = await res.json().catch(() => ({}));
-      setStatusMessage(err.error || "Failed to schedule showtime.");
+    const parsedDate = new Date(sDateTime);
+    if (!sDateTime || Number.isNaN(parsedDate.getTime())) {
+      setStatusMessage("Please select a valid date and time.");
+      return;
+    }
+    const stdCents = Math.round((Number(sStandard) || 0) * 100);
+    const premCents = Math.round((Number(sPremium) || 0) * 100);
+    const vipCents = Math.round((Number(sVip) || 0) * 100);
+    if (stdCents < 100 || premCents < 100 || vipCents < 100) {
+      setStatusMessage("Ticket prices must be at least $1.00.");
+      return;
+    }
+
+    setSchedulingShow(true);
+    try {
+      const res = await fetch("/api/admin/shows", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          movieId: sMovieId,
+          screenId: sScreenId,
+          startTime: parsedDate.toISOString(),
+          format: sFormat.trim() || "IMAX",
+          language: sLanguage.trim() || "English",
+          priceTiers: {
+            STANDARD: stdCents,
+            PREMIUM: premCents,
+            VIP: vipCents,
+          },
+        }),
+      });
+      if (res.ok) {
+        setStatusMessage("Showtime scheduled.");
+        await loadOverview();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setStatusMessage(err.error || "Failed to schedule showtime.");
+      }
+    } catch {
+      setStatusMessage("Network error while scheduling showtime.");
+    } finally {
+      setSchedulingShow(false);
     }
   };
 
@@ -220,7 +256,7 @@ export function AdminDashboardClient() {
     return (
       <div className="flex items-center justify-center py-32 text-zinc-400 gap-2">
         <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
-        Loading executive telemetry...
+        Loading studio dashboard...
       </div>
     );
   }
@@ -596,6 +632,8 @@ export function AdminDashboardClient() {
                 STD ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={sStandard}
                   onChange={(e) => setSStandard(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -605,6 +643,8 @@ export function AdminDashboardClient() {
                 PREM ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={sPremium}
                   onChange={(e) => setSPremium(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -614,6 +654,8 @@ export function AdminDashboardClient() {
                 VIP ($)
                 <input
                   type="number"
+                  min={1}
+                  required
                   value={sVip}
                   onChange={(e) => setSVip(Number(e.target.value))}
                   className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
@@ -622,9 +664,11 @@ export function AdminDashboardClient() {
             </div>
             <button
               type="submit"
-              className="w-full rounded-full bg-amber-400 py-2.5 text-xs font-semibold text-black hover:bg-amber-300 transition"
+              disabled={schedulingShow}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 py-2.5 text-xs font-semibold text-black hover:bg-amber-300 transition disabled:opacity-50"
             >
-              Publish Showtime
+              {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              {schedulingShow ? "Publishing..." : "Publish Showtime"}
             </button>
           </form>
         </div>

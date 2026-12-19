@@ -60,7 +60,7 @@ export default function SignInPage() {
       if (!result || result.error || result.ok === false) {
         setError(
           result?.error === "Configuration"
-            ? "Auth server configuration error. Check Firebase credentials and AUTH_SECRET."
+            ? "Sign-in service is temporarily unavailable."
             : "Invalid email or password."
         );
         setLoading(false);

@@ -25,7 +25,6 @@ export function TmdbImporterPanel({
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<LiveMovieItem[]>([]);
-  const [provider, setProvider] = useState<string>("apple");
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [importingId, setImportingId] = useState<string | null>(null);
@@ -45,7 +44,6 @@ export function TmdbImporterPanel({
         setFeedback(data.error || "Search failed.");
         return;
       }
-      setProvider(data.provider ?? "apple");
       setResults(data.results ?? []);
       if ((data.results ?? []).length === 0) {
         setFeedback("No live movies found for that search.");
@@ -70,7 +68,7 @@ export function TmdbImporterPanel({
         return;
       }
       setFeedback(
-        `Synced ${data.importedCount} live films (${data.provider.toUpperCase()} feed) with real posters & trailers, and scheduled ${data.scheduledShowsCount} showtimes.`
+        `Added ${data.importedCount} films with trailers and scheduled ${data.scheduledShowsCount} showtimes.`
       );
       onImported?.();
     } finally {
@@ -113,11 +111,11 @@ export function TmdbImporterPanel({
         <div>
           <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-amber-300">
             <Sparkles className="h-3.5 w-3.5" />
-            Real-Time Movie & Trailer Feed (No API Key Required)
+            Live Theatrical Catalog
           </div>
           <p className="mt-0.5 text-xs text-zinc-400">
-            Pulls live releases, posters, synopses, and video trailers directly
-            from Apple&apos;s live cinema catalog (or TMDB if configured).
+            Search and add current theatrical releases with official posters,
+            trailers, and showtimes.
           </p>
         </div>
 
@@ -132,7 +130,7 @@ export function TmdbImporterPanel({
           ) : (
             <RefreshCw className="h-3.5 w-3.5" />
           )}
-          Sync Top 5 Live Movies
+          Sync Latest Releases
         </button>
       </div>
 
@@ -149,7 +147,7 @@ export function TmdbImporterPanel({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search live movies (e.g. Dune, Wicked, Avatar) or leave blank for Top Live..."
+            placeholder="Search movies by title (e.g. Dune, Wicked, Avatar)..."
             className="w-full rounded-xl border border-white/15 bg-black/60 pl-9 pr-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
           />
         </div>
@@ -158,7 +156,7 @@ export function TmdbImporterPanel({
           disabled={loading}
           className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-white hover:bg-white/20 transition disabled:opacity-50"
         >
-          {loading ? "Loading..." : query.trim() ? "Search Live" : "Browse Top Live"}
+          {loading ? "Loading..." : query.trim() ? "Search" : "Browse Top Releases"}
         </button>
       </form>
 
@@ -171,7 +169,7 @@ export function TmdbImporterPanel({
       {results.length > 0 && (
         <div className="space-y-2">
           <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-            Source: {provider.toUpperCase()} Live Catalog ({results.length})
+            Live Catalog ({results.length})
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((item) => (

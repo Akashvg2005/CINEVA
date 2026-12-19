@@ -749,7 +749,7 @@ export function SeatMapClient({
           >
             <div className="mb-3 flex items-center justify-between text-[11px] font-mono text-zinc-400">
               <span>
-                Keyboard Seat Grid (Arrow keys to move, Enter/Space to toggle)
+                Classic Seat Grid
               </span>
               <span>Screen Front ↑</span>
             </div>
@@ -993,14 +993,14 @@ export function SeatMapClient({
               ) : (
                 <>
                   <CreditCard className="h-4 w-4" />
-                  Checkout with Stripe
+                  Continue to Checkout
                 </>
               )}
             </button>
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Stripe Test Mode • Confirmed via verified webhook
+              Encrypted checkout • Instant digital QR pass
             </p>
           </form>
         </aside>

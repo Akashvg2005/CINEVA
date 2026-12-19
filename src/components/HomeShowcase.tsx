@@ -32,11 +32,9 @@ export function HomeShowcase({ movies }: { movies: MovieDTO[] }) {
   if (movies.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-6 pt-36 pb-24 text-center space-y-4">
-        <h1 className="font-serif text-4xl text-white">CINEVA Vault is Empty</h1>
+        <h1 className="font-serif text-4xl text-white">Now Playing Soon</h1>
         <p className="text-zinc-400">
-          Run <code className="font-mono text-amber-300">npm run db:push</code> and{" "}
-          <code className="font-mono text-amber-300">npm run db:seed</code> to populate
-          the 10 films, 3 cinemas, 4 screens, and 7-day showtime schedule.
+          Upcoming screenings are being scheduled. Please check back shortly.
         </p>
       </div>
     );

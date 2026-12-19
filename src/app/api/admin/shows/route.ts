@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-auth";
 import {
@@ -21,9 +22,31 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = adminCreateShowSchema.safeParse(body);
     if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
       return NextResponse.json(
-        { error: "Invalid show input", issues: parsed.error.flatten() },
+        {
+          error: firstIssue
+            ? `Invalid show input (${firstIssue.path.join(".")}: ${firstIssue.message})`
+            : "Invalid show input",
+          issues: parsed.error.flatten(),
+        },
         { status: 400 }
+      );
+    }
+
+    const [movie, screensMap, cinemasMap] = await Promise.all([
+      getMovieById(parsed.data.movieId),
+      listScreensMap(),
+      listCinemasMap(),
+    ]);
+    if (!movie) {
+      return NextResponse.json({ error: "Movie not found" }, { status: 404 });
+    }
+    const screen = screensMap.get(parsed.data.screenId);
+    if (!screen) {
+      return NextResponse.json(
+        { error: "Auditorium screen not found" },
+        { status: 404 }
       );
     }
 
@@ -33,21 +56,16 @@ export async function POST(request: Request) {
       movieId: parsed.data.movieId,
       screenId: parsed.data.screenId,
       startTime: new Date(parsed.data.startTime).toISOString(),
-      format: parsed.data.format,
-      language: parsed.data.language,
+      format: parsed.data.format.trim(),
+      language: parsed.data.language.trim(),
       priceTiers: parsed.data.priceTiers,
     };
 
     const db = getFirestoreDb();
     await db.collection(COLLECTIONS.shows).doc(id).set(show);
+    revalidatePath(`/movies/${movie.slug}`);
 
-    const [movie, screensMap, cinemasMap] = await Promise.all([
-      getMovieById(show.movieId),
-      listScreensMap(),
-      listCinemasMap(),
-    ]);
-    const screen = screensMap.get(show.screenId);
-    const cinema = screen ? cinemasMap.get(screen.cinemaId) : undefined;
+    const cinema = cinemasMap.get(screen.cinemaId);
 
     return NextResponse.json(
       {
