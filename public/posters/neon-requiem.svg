@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141B41"/>
+      <stop offset="55%" stop-color="#09090D"/>
+      <stop offset="100%" stop-color="#040406"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <ellipse cx="300" cy="396" rx="280" ry="280" fill="url(#glow)" opacity="0.45"/>
+  
+        <line x1="31.57894736842105" y1="40" x2="13.578947368421051" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="63.1578947368421" y1="80" x2="45.1578947368421" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="94.73684210526315" y1="120" x2="76.73684210526315" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="126.3157894736842" y1="40" x2="108.3157894736842" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="157.89473684210526" y1="80" x2="139.89473684210526" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="189.4736842105263" y1="120" x2="171.4736842105263" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="221.05263157894737" y1="40" x2="203.05263157894737" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="252.6315789473684" y1="80" x2="234.6315789473684" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="284.2105263157895" y1="120" x2="266.2105263157895" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="315.7894736842105" y1="40" x2="297.7894736842105" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="347.3684210526316" y1="80" x2="329.3684210526316" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="378.9473684210526" y1="120" x2="360.9473684210526" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="410.5263157894737" y1="40" x2="392.5263157894737" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="442.10526315789474" y1="80" x2="424.10526315789474" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="473.6842105263158" y1="120" x2="455.6842105263158" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="505.2631578947368" y1="40" x2="487.2631578947368" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="536.8421052631579" y1="80" x2="518.8421052631579" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="568.421052631579" y1="120" x2="550.421052631579" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/>
+        <rect x="192" y="356" width="216" height="80" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8"/>
+      
+  <rect x="24" y="24" width="552" height="852" fill="none" stroke="#A855F7" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="300" y="70" text-anchor="middle" fill="#A855F7" font-family="Georgia, serif" font-size="13" letter-spacing="6" opacity="0.85">A FILM BY MIN-JUN PARK</text>
+  <text x="300" y="735" text-anchor="middle" fill="#F8FAFC" font-family="Georgia, serif" font-size="40" font-weight="bold" letter-spacing="4">NEON</text>
+  <text x="300" y="782" text-anchor="middle" fill="#A855F7" font-family="Georgia, serif" font-size="38" font-weight="bold" letter-spacing="4">REQUIEM</text>
+  <text x="300" y="826" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13" letter-spacing="1.5" opacity="0.78">IN NEO-SEOUL, RAIN WASHES EVERYTHING EXCEPT DEBT.</text>
+  <text x="300" y="860" text-anchor="middle" fill="#A855F7" font-family="monospace" font-size="11" letter-spacing="4" opacity="0.65">CINEVA OFFICIAL SELECTION</text>
+  <rect width="600" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

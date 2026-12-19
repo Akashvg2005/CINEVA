@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="glow" cx="62%" cy="44%" r="52%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#141B41" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#050508" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#050508" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="0.8"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#050508"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g transform="translate(320, 0)">
+    
+        <line x1="63.1578947368421" y1="40" x2="45.1578947368421" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="126.3157894736842" y1="80" x2="108.3157894736842" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="189.4736842105263" y1="120" x2="171.4736842105263" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="252.6315789473684" y1="40" x2="234.6315789473684" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="315.7894736842105" y1="80" x2="297.7894736842105" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="378.9473684210526" y1="120" x2="360.9473684210526" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="442.10526315789474" y1="40" x2="424.10526315789474" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="505.2631578947368" y1="80" x2="487.2631578947368" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="568.421052631579" y1="120" x2="550.421052631579" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="631.578947368421" y1="40" x2="613.578947368421" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="694.7368421052632" y1="80" x2="676.7368421052632" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="757.8947368421052" y1="120" x2="739.8947368421052" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="821.0526315789474" y1="40" x2="803.0526315789474" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="884.2105263157895" y1="80" x2="866.2105263157895" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/><line x1="947.3684210526316" y1="120" x2="929.3684210526316" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.55"/><line x1="1010.5263157894736" y1="40" x2="992.5263157894736" y2="445" stroke="#A855F7" stroke-width="1.2" opacity="0.7"/><line x1="1073.6842105263158" y1="80" x2="1055.6842105263158" y2="485" stroke="#A855F7" stroke-width="1.2" opacity="0.25"/><line x1="1136.842105263158" y1="120" x2="1118.842105263158" y2="525" stroke="#A855F7" stroke-width="1.2" opacity="0.4"/>
+        <rect x="384" y="356" width="432" height="80" fill="none" stroke="#A855F7" stroke-width="2" opacity="0.8"/>
+      
+  </g>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" filter="url(#grain)"/>
+</svg>

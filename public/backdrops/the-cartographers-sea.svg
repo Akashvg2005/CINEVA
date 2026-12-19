@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="glow" cx="62%" cy="44%" r="52%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#0D3338" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#050508" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#050508" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="0.8"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.05"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#050508"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g transform="translate(320, 0)">
+    
+        <circle cx="600" cy="376" r="216" fill="url(#glow)" opacity="0.7"/>
+        <rect x="0" y="406" width="1200" height="504" fill="#0D3338" opacity="0.65"/>
+        <line x1="180" y1="422" x2="1020" y2="422" stroke="#2DD4BF" stroke-width="1.5" opacity="0.7"/><line x1="205" y1="440" x2="995" y2="440" stroke="#2DD4BF" stroke-width="1.5" opacity="0.58"/><line x1="230" y1="458" x2="970" y2="458" stroke="#2DD4BF" stroke-width="1.5" opacity="0.45999999999999996"/><line x1="255" y1="476" x2="945" y2="476" stroke="#2DD4BF" stroke-width="1.5" opacity="0.33999999999999997"/><line x1="280" y1="494" x2="920" y2="494" stroke="#2DD4BF" stroke-width="1.5" opacity="0.21999999999999997"/>
+      
+  </g>
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+  <rect width="1600" height="900" filter="url(#grain)"/>
+</svg>

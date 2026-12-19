@@ -1,0 +1,49 @@
+{
+  "name": "cineva",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:seed": "tsx scripts/seed-firestore.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "bcryptjs": "^2.4.3",
+    "firebase-admin": "^14.7.0",
+    "framer-motion": "^12.0.0",
+    "gsap": "^3.12.7",
+    "ioredis": "^5.6.0",
+    "lucide-react": "^0.475.0",
+    "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^18.0.0",
+    "three": "^0.174.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.174.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "prisma": "^6.19.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5",
+    "vitest": "^3.0.9"
+  }
+}

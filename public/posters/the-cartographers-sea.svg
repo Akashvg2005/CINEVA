@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0D3338"/>
+      <stop offset="55%" stop-color="#09090D"/>
+      <stop offset="100%" stop-color="#040406"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#2DD4BF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <ellipse cx="300" cy="396" rx="280" ry="280" fill="url(#glow)" opacity="0.45"/>
+  
+        <circle cx="300" cy="376" r="108" fill="url(#glow)" opacity="0.7"/>
+        <rect x="0" y="406" width="600" height="504" fill="#0D3338" opacity="0.65"/>
+        <line x1="90" y1="422" x2="510" y2="422" stroke="#2DD4BF" stroke-width="1.5" opacity="0.7"/><line x1="115" y1="440" x2="485" y2="440" stroke="#2DD4BF" stroke-width="1.5" opacity="0.58"/><line x1="140" y1="458" x2="460" y2="458" stroke="#2DD4BF" stroke-width="1.5" opacity="0.45999999999999996"/><line x1="165" y1="476" x2="435" y2="476" stroke="#2DD4BF" stroke-width="1.5" opacity="0.33999999999999997"/><line x1="190" y1="494" x2="410" y2="494" stroke="#2DD4BF" stroke-width="1.5" opacity="0.21999999999999997"/>
+      
+  <rect x="24" y="24" width="552" height="852" fill="none" stroke="#2DD4BF" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="300" y="70" text-anchor="middle" fill="#2DD4BF" font-family="Georgia, serif" font-size="13" letter-spacing="6" opacity="0.85">A FILM BY ALISTAIR FINCH</text>
+  <text x="300" y="735" text-anchor="middle" fill="#F8FAFC" font-family="Georgia, serif" font-size="40" font-weight="bold" letter-spacing="4">THE CARTOGRAPHER'S</text>
+  <text x="300" y="782" text-anchor="middle" fill="#2DD4BF" font-family="Georgia, serif" font-size="38" font-weight="bold" letter-spacing="4">SEA</text>
+  <text x="300" y="826" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13" letter-spacing="1.5" opacity="0.78">SOME ISLANDS ONLY APPEAR WHEN THE TIDE FORGETS.</text>
+  <text x="300" y="860" text-anchor="middle" fill="#2DD4BF" font-family="monospace" font-size="11" letter-spacing="4" opacity="0.65">CINEVA OFFICIAL SELECTION</text>
+  <rect width="600" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>

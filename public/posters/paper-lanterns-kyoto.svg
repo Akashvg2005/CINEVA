@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#451A12"/>
+      <stop offset="55%" stop-color="#09090D"/>
+      <stop offset="100%" stop-color="#040406"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.06"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <ellipse cx="300" cy="396" rx="280" ry="280" fill="url(#glow)" opacity="0.45"/>
+  
+        <path d="M 156 546 L 156 366 A 144 144 0 0 1 444 366 L 444 546" fill="none" stroke="#FBBF24" stroke-width="2" opacity="0.75"/>
+        <circle cx="300" cy="406" r="66" fill="url(#glow)" opacity="0.95"/>
+      
+  <rect x="24" y="24" width="552" height="852" fill="none" stroke="#FBBF24" stroke-opacity="0.22" stroke-width="1"/>
+  <text x="300" y="70" text-anchor="middle" fill="#FBBF24" font-family="Georgia, serif" font-size="13" letter-spacing="6" opacity="0.85">A FILM BY HARUKA SATO</text>
+  <text x="300" y="735" text-anchor="middle" fill="#F8FAFC" font-family="Georgia, serif" font-size="40" font-weight="bold" letter-spacing="4">PAPER LANTERNS</text>
+  <text x="300" y="782" text-anchor="middle" fill="#FBBF24" font-family="Georgia, serif" font-size="38" font-weight="bold" letter-spacing="4">OF KYOTO</text>
+  <text x="300" y="826" text-anchor="middle" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="13" letter-spacing="1.5" opacity="0.78">SEVEN NIGHTS. FOUR GENERATIONS. ONE WOODEN BRIDGE.</text>
+  <text x="300" y="860" text-anchor="middle" fill="#FBBF24" font-family="monospace" font-size="11" letter-spacing="4" opacity="0.65">CINEVA OFFICIAL SELECTION</text>
+  <rect width="600" height="900" filter="url(#grain)" pointer-events="none"/>
+</svg>
