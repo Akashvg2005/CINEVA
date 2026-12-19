@@ -13,7 +13,7 @@
 
 **Film-style GSAP camera choreography • Dynamic poster-driven color grading • Fullscreen 3D seat map with 360° mouse-gyroscope seat POV • Tool-calling AI concierge • Theater Owner & Admin consoles**
 
-[Explore Code](https://github.com/Akashvg2005/CINEVA) • [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkashvg2005%2FCINEVA) • [Quick Start](#-quick-start)
+[Live Demo](https://cineva-three.vercel.app) • [Explore Code](https://github.com/Akashvg2005/CINEVA) • [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkashvg2005%2FCINEVA) • [Quick Start](#-quick-start)
 
 </div>
 
@@ -21,9 +21,9 @@
 
 ## Live Deployment
 
-> **Deploy in 1 click:** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkashvg2005%2FCINEVA)
->
-> *Live URL will be linked here once Vercel deployment environment variables (`FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `AUTH_SECRET`) are connected.*
+- **Live Production App:** **[https://cineva-three.vercel.app](https://cineva-three.vercel.app)**
+- **GitHub Repository:** **[github.com/Akashvg2005/CINEVA](https://github.com/Akashvg2005/CINEVA)**
+- **1-Click Clone & Deploy:** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkashvg2005%2FCINEVA)
 
 ---
 
