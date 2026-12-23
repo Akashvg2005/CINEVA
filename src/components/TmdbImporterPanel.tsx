@@ -106,14 +106,14 @@ export function TmdbImporterPanel({
   };
 
   return (
-    <div className="cineva-panel rounded-3xl border-[#e8b86d]/25 p-6 space-y-4">
+    <div className="cineva-panel rounded-3xl border-[var(--hairline)] p-6 space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#e8b86d]">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
             <Sparkles className="h-3.5 w-3.5" />
             Live Theatrical Catalog
           </div>
-          <p className="mt-0.5 text-xs text-[#a39e95]">
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Search and add current theatrical releases with official posters,
             trailers, and showtimes.
           </p>
@@ -123,7 +123,7 @@ export function TmdbImporterPanel({
           type="button"
           onClick={handleSyncNowPlaying}
           disabled={syncing}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#e8b86d] px-4 py-2 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] transition disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-50"
         >
           {syncing ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -142,59 +142,59 @@ export function TmdbImporterPanel({
         className="flex flex-wrap gap-2"
       >
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7c776f]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search movies by title (e.g. Dune, Wicked, Avatar)..."
-            className="w-full rounded-xl border border-white/[0.09] bg-[#16161d] pl-9 pr-3 py-2 text-xs text-[#f3eee6] placeholder:text-[#7c776f] focus:border-white/40 focus:outline-none"
+            className="w-full rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] pl-9 pr-3 py-2 text-xs text-[var(--text)] placeholder:text-[#7c776f] focus:border-white/40 focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="rounded-xl border border-white/[0.09] bg-white/[0.07] px-4 py-2 text-xs font-medium text-[#f3eee6] hover:bg-[#e8b86d]/14 transition disabled:opacity-50"
+          className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-2 text-xs font-medium text-[var(--text)] hover:bg-[#e8b86d]/14 transition disabled:opacity-50"
         >
           {loading ? "Loading..." : query.trim() ? "Search" : "Browse Top Releases"}
         </button>
       </form>
 
       {feedback && (
-        <div className="rounded-xl border border-white/[0.09] bg-[#121218] px-3.5 py-2 text-xs text-[#d6d0c6]">
+        <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-1)] px-3.5 py-2 text-xs text-[var(--text)]">
           {feedback}
         </div>
       )}
 
       {results.length > 0 && (
         <div className="space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#7c776f]">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
             Live Catalog ({results.length})
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((item) => (
               <div
                 key={item.externalId}
-                className="flex gap-3 rounded-xl border border-white/[0.08] bg-[#14141b] p-3"
+                className="flex gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface-1)] p-3"
               >
                 <img
                   src={item.posterUrl}
                   alt={item.title}
-                  className="h-20 w-14 rounded-lg object-cover shrink-0 bg-[#0e0e13]"
+                  className="h-20 w-14 rounded-lg object-cover shrink-0 bg-[var(--surface-1)]"
                 />
                 <div className="flex flex-1 flex-col justify-between min-w-0">
                   <div>
-                    <h4 className="font-serif text-sm font-semibold text-[#f3eee6] truncate">
+                    <h4 className="font-serif text-sm font-semibold text-[var(--text)] truncate">
                       {item.title}
                     </h4>
-                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#a39e95] truncate">
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--text-muted)] truncate">
                       <span>{item.genre}</span>
                       <span>•</span>
                       <span>{item.releaseDate?.slice(0, 4) || "Live"}</span>
                       {item.trailerUrl && (
                         <>
                           <span>•</span>
-                          <span className="inline-flex items-center gap-0.5 text-emerald-300">
+                          <span className="inline-flex items-center gap-0.5 text-[#6dbe8a]">
                             <Film className="h-2.5 w-2.5" /> Trailer
                           </span>
                         </>
@@ -205,7 +205,7 @@ export function TmdbImporterPanel({
                     type="button"
                     disabled={importingId === item.externalId}
                     onClick={() => handleImportOne(item)}
-                    className="mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-white/10 bg-[#1b1b24] px-3 py-1 text-[11px] font-medium text-[#f3eee6] hover:bg-[#e8b86d] hover:text-[#07070a] transition disabled:opacity-50"
+                    className="mt-2 inline-flex w-fit items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1 text-[11px] font-medium text-[var(--text)] hover:bg-[#e8b86d] hover:text-[var(--accent-ink)] transition disabled:opacity-50"
                   >
                     {importingId === item.externalId ? (
                       <Loader2 className="h-3 w-3 animate-spin" />

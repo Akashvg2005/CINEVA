@@ -60,7 +60,6 @@ export function HeroTrailer({
   const isDirectVideo = parsedTrailer.kind === "video";
   const imdbHref = movie ? resolveMovieImdbUrl(movie) : null;
 
-  // Auto-advance reel smoothly
   useEffect(() => {
     if (!isPlaying || movies.length <= 1 || reducedMotion) return;
     const id = window.setInterval(() => {
@@ -69,7 +68,6 @@ export function HeroTrailer({
     return () => window.clearInterval(id);
   }, [isPlaying, activeIndex, movies.length, reducedMotion, onSelectIndex]);
 
-  // First-load intro completes under 2.2s, skippable via click/key
   useEffect(() => {
     if (reducedMotion) {
       setIntroDone(true);
@@ -91,7 +89,7 @@ export function HeroTrailer({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     glowRef.current.style.opacity = "1";
-    glowRef.current.style.background = `radial-gradient(300px circle at ${x}px ${y}px, color-mix(in srgb, ${movie.accentColor} 18%, transparent), transparent 70%)`;
+    glowRef.current.style.background = `radial-gradient(300px circle at ${x}px ${y}px, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%)`;
   };
 
   if (!movie) return null;
@@ -107,14 +105,14 @@ export function HeroTrailer({
       onClick={() => {
         if (!introDone) setIntroDone(true);
       }}
-      className="relative min-h-[90vh] w-full overflow-hidden flex flex-col justify-end"
+      className="cineva-stage relative min-h-[88vh] w-full overflow-hidden flex flex-col justify-end"
     >
       {/* Full-bleed Backdrop with Ken Burns zoom */}
       <motion.div
         key={movie.id}
         initial={reducedMotion ? { opacity: 0.9 } : { opacity: 0.25, scale: 1.08 }}
         animate={{ opacity: 1, scale: reducedMotion ? 1 : 1.01 }}
-        transition={{ duration: reducedMotion ? 0.25 : 1.4, ease: EASE_OUT }}
+        transition={{ duration: reducedMotion ? 0.25 : 1.35, ease: EASE_OUT }}
         className="absolute inset-0 z-0 will-change-transform"
       >
         {isDirectVideo ? (
@@ -137,19 +135,19 @@ export function HeroTrailer({
           />
         )}
 
-        {/* Bottom-left legibility gradient scrim */}
+        {/* Always-dark legibility scrim fading into --ink at bottom */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(7,7,10,0.94) 0%, rgba(7,7,10,0.68) 45%, rgba(7,7,10,0.18) 100%)",
+              "linear-gradient(90deg, rgba(16,20,25,0.92) 0%, rgba(16,20,25,0.62) 48%, rgba(16,20,25,0.16) 100%)",
           }}
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(7,7,10,0.42) 0%, transparent 32%, rgba(7,7,10,0.72) 78%, #07070a 100%)",
+              "linear-gradient(180deg, rgba(16,20,25,0.38) 0%, transparent 32%, rgba(16,20,25,0.72) 78%, var(--ink) 100%)",
           }}
         />
       </motion.div>
@@ -161,50 +159,42 @@ export function HeroTrailer({
         className="pointer-events-none absolute inset-0 z-[2] opacity-0 transition-opacity duration-300 hidden md:block"
       />
 
-      {/* Retracting 2.39:1 Letterbox Cinema Bars */}
+      {/* Retracting 2.39:1 Letterbox Cinema Bars in stage tone */}
       <motion.div
         aria-hidden="true"
         initial={reducedMotion ? { scaleY: 0 } : { scaleY: 1 }}
         animate={{ scaleY: 0 }}
-        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.15 }}
-        className="pointer-events-none absolute top-0 inset-x-0 z-20 h-14 origin-top bg-[#07070a]"
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.12 }}
+        className="pointer-events-none absolute top-0 inset-x-0 z-20 h-14 origin-top"
+        style={{ backgroundColor: "var(--stage-deep)" }}
       />
       <motion.div
         aria-hidden="true"
         initial={reducedMotion ? { scaleY: 0 } : { scaleY: 1 }}
         animate={{ scaleY: 0 }}
-        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.15 }}
-        className="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-14 origin-bottom bg-[#07070a]"
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.12 }}
+        className="pointer-events-none absolute bottom-0 inset-x-0 z-20 h-14 origin-bottom"
+        style={{ backgroundColor: "var(--stage-deep)" }}
       />
 
-      {/* Foreground Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-14 pt-32 sm:px-6 lg:pb-16">
+      {/* Foreground Copy */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 pt-32 sm:px-6 lg:pb-16">
         <div className="max-w-3xl space-y-5">
-          {/* Uppercase metadata bar */}
-          <div className="flex flex-wrap items-center gap-3 font-sans text-[11px] uppercase tracking-[0.14em] text-[#a39e95]">
-            <span
-              className="font-semibold"
-              style={{ color: movie.accentColor }}
-            >
-              Featured Screening
-            </span>
-            <span className="text-white/25">·</span>
-            <span className="text-[#f3eee6]">{movie.rating}</span>
-            <span className="text-white/25">·</span>
+          <div className="flex flex-wrap items-center gap-3 font-sans text-[11px] uppercase tracking-[0.14em] text-[#b9c4cf]">
+            <span className="font-semibold text-[#e9edf2]">Featured Screening</span>
+            <span className="text-white/30">·</span>
+            <span className="text-[#e9edf2]">{movie.rating}</span>
+            <span className="text-white/30">·</span>
             <span>{formatRuntime(movie.durationMinutes)}</span>
-            <span className="text-white/25">·</span>
-            <span
-              className="font-mono font-medium tabular-nums"
-              style={{ color: movie.accentColor }}
-            >
+            <span className="text-white/30">·</span>
+            <span className="font-mono font-medium tabular-nums text-[#e0a458]">
               IMDb {movie.imdbScore.toFixed(1)}
             </span>
           </div>
 
-          {/* Large Display Serif Title with Staggered Word Rise */}
           <h1
-            className="font-serif font-medium text-[#f3eee6] tracking-[-0.025em] leading-[0.98]"
-            style={{ fontSize: "clamp(42px, 7.2vw, 92px)" }}
+            className="font-serif font-medium text-[#f4f7fa] tracking-[-0.025em] leading-[0.98]"
+            style={{ fontSize: "clamp(42px, 7vw, 90px)" }}
           >
             {titleWords.map((word, wIdx) => (
               <span
@@ -217,7 +207,7 @@ export function HeroTrailer({
                   }
                   animate={{ opacity: 1, y: "0%" }}
                   transition={{
-                    duration: 0.6,
+                    duration: 0.58,
                     ease: EASE_OUT,
                     delay: reducedMotion ? 0 : 0.06 + wIdx * 0.055,
                   }}
@@ -229,35 +219,28 @@ export function HeroTrailer({
             ))}
           </h1>
 
-          {/* One-line tagline */}
-          <p
-            className="font-serif italic text-lg sm:text-2xl leading-snug"
-            style={{ color: movie.accentColor }}
-          >
+          <p className="font-serif italic text-lg sm:text-2xl text-[#d6e2ec] leading-snug">
             {movie.tagline}
           </p>
 
-          {/* Compact Synopsis */}
-          <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#c9c3b8]">
+          <p className="max-w-xl text-sm sm:text-[15px] leading-relaxed text-[#c9d3dc]">
             {movie.synopsis}
           </p>
 
-          {/* Director & Genres */}
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#a39e95]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#b9c4cf]">
             <span className="uppercase tracking-[0.12em] text-[10px]">Dir.</span>
-            <span className="text-[#f3eee6] font-medium">{movie.director}</span>
-            <span className="text-white/20">·</span>
+            <span className="text-[#f4f7fa] font-medium">{movie.director}</span>
+            <span className="text-white/25">·</span>
             {movie.genres.slice(0, 3).map((g) => (
               <span
                 key={g}
-                className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-[#d6d0c6]"
+                className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-[#e9edf2]"
               >
                 {g}
               </span>
             ))}
           </div>
 
-          {/* Primary Actions */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <MagneticWrap strength={4}>
               <Link
@@ -283,7 +266,7 @@ export function HeroTrailer({
                 href={imdbHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cineva-btn-imdb px-5 py-3.5 text-xs uppercase tracking-[0.1em]"
+                className="cineva-btn-stage px-5 py-3.5 text-xs uppercase tracking-[0.1em]"
               >
                 <span>IMDb {movie.imdbScore.toFixed(1)}</span>
                 <ExternalLink className="h-3.5 w-3.5 opacity-80" />
@@ -295,7 +278,7 @@ export function HeroTrailer({
                 type="button"
                 onClick={() => setIsPlaying((p) => !p)}
                 aria-label={isPlaying ? "Pause showcase" : "Play showcase"}
-                className="cineva-btn-glass h-12 w-12 p-0 rounded-full"
+                className="cineva-btn-stage h-12 w-12 p-0 rounded-full"
               >
                 {isPlaying ? (
                   <Pause className="h-4 w-4" />
@@ -307,9 +290,9 @@ export function HeroTrailer({
           </div>
         </div>
 
-        {/* Selector Strip */}
+        {/* Selector Strip adapts neatly to --ink at bottom */}
         {movies.length > 1 && (
-          <div className="mt-12 flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-3 border-t border-[var(--hairline)] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
               {movies.map((m, idx) => {
                 const active = idx === activeIndex;
@@ -320,14 +303,14 @@ export function HeroTrailer({
                     onClick={() => onSelectIndex(idx)}
                     className={`relative inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
                       active
-                        ? "border-white/25 bg-white/[0.1] text-[#f3eee6]"
-                        : "border-white/[0.06] bg-transparent text-[#a39e95] hover:border-white/20 hover:text-[#f3eee6]"
+                        ? "border-[var(--accent)] bg-[var(--surface-1)] text-[var(--text)] font-medium"
+                        : "border-[var(--hairline)] bg-[var(--surface-1-glass)] text-[var(--text-muted)] hover:text-[var(--text)]"
                     }`}
                   >
                     <span
                       className="h-1.5 w-1.5 rounded-full"
                       style={{
-                        backgroundColor: active ? m.accentColor : "rgba(255,255,255,0.28)",
+                        backgroundColor: active ? "var(--accent)" : "var(--text-muted)",
                       }}
                     />
                     <span className="max-w-[125px] truncate">{m.title}</span>
@@ -336,14 +319,14 @@ export function HeroTrailer({
               })}
             </div>
 
-            <div className="h-[2px] w-full sm:w-44 overflow-hidden rounded-full bg-white/10">
+            <div className="h-[2px] w-full sm:w-44 overflow-hidden rounded-full bg-[var(--hairline)]">
               <motion.div
                 key={`${activeIndex}-${isPlaying}`}
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: isPlaying && !reducedMotion ? 1 : 0.35 }}
                 transition={{ duration: isPlaying ? 9.5 : 0.25, ease: "linear" }}
                 className="h-full w-full origin-left"
-                style={{ backgroundColor: movie.accentColor }}
+                style={{ backgroundColor: "var(--accent)" }}
               />
             </div>
           </div>

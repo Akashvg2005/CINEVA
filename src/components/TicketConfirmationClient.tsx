@@ -291,12 +291,12 @@ export function TicketConfirmationClient({
         {/* Title-card Entrance */}
         <div className="no-print flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-300">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#6dbe8a]">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Payment Verified · Confirmed
             </div>
             <h1
-              className="font-serif font-medium tracking-[-0.025em] text-[#f3eee6] leading-none"
+              className="font-serif font-medium tracking-[-0.025em] text-[var(--text)] leading-none"
               style={{ fontSize: "clamp(40px, 6vw, 64px)" }}
             >
               You&apos;re in.
@@ -330,7 +330,7 @@ export function TicketConfirmationClient({
           transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           onMouseMove={handleStubPointerMove}
           onMouseLeave={handleStubPointerLeave}
-          className="cineva-panel relative grid grid-cols-1 overflow-hidden rounded-3xl md:grid-cols-[1fr_280px]"
+          className="cineva-stage relative grid grid-cols-1 overflow-hidden rounded-3xl border md:grid-cols-[1fr_280px]"
           style={{
             borderColor: `${accent}44`,
             boxShadow: `0 30px 80px -24px ${accent}38`,
@@ -473,7 +473,7 @@ export function TicketConfirmationClient({
         <div className="no-print flex justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs text-[#a39e95] hover:text-[#f3eee6] transition-colors"
+            className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
           >
             <Film className="h-3.5 w-3.5" />
             Book Another Screening

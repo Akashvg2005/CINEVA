@@ -136,19 +136,26 @@ export function BookingAssistant() {
             transition={{ duration: 0.22 }}
             role="dialog"
             aria-label="CINEVA AI Booking Assistant"
-            className="mb-3 flex h-[540px] w-[min(92vw,410px)] flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#09090F]/95 shadow-2xl backdrop-blur-2xl"
+            className="cineva-glass-blur mb-3 flex h-[540px] w-[min(92vw,410px)] flex-col overflow-hidden rounded-3xl shadow-2xl"
+            style={{ backgroundColor: "var(--surface-1)" }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+            <div className="flex items-center justify-between border-b border-[var(--hairline)] px-5 py-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-400/15 border border-amber-400/40">
-                  <Sparkles className="h-4 w-4 text-amber-300" />
+                <span
+                  className="flex h-8 w-8 items-center justify-center rounded-full border"
+                  style={{
+                    backgroundColor: "var(--surface-2)",
+                    borderColor: "var(--accent)",
+                  }}
+                >
+                  <Sparkles className="h-4 w-4 text-[var(--accent)]" />
                 </span>
                 <div>
-                  <h2 className="font-serif text-lg font-semibold text-white leading-none">
+                  <h2 className="font-serif text-lg font-semibold text-[var(--text)] leading-none">
                     CINEVA Concierge
                   </h2>
-                  <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
+                  <p className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                     Personal Ticket Concierge
                   </p>
                 </div>
@@ -157,7 +164,7 @@ export function BookingAssistant() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close booking assistant"
-                className="rounded-full p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] transition"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -175,25 +182,25 @@ export function BookingAssistant() {
                   <div
                     className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap ${
                       msg.role === "user"
-                        ? "bg-amber-400 text-black font-medium"
-                        : "border border-white/10 bg-white/[0.04] text-zinc-200"
+                        ? "bg-[var(--accent)] text-[var(--accent-ink)] font-medium"
+                        : "border border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--text)]"
                     }`}
                   >
                     {msg.content}
                   </div>
 
                   {msg.pendingProposal && (
-                    <div className="mt-2 w-[90%] rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3 space-y-2">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
+                    <div className="mt-2 w-[90%] rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface-2)] p-3 space-y-2">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
                         Awaiting Your Confirmation
                       </div>
-                      <div className="text-xs text-white font-medium">
+                      <div className="text-xs text-[var(--text)] font-medium">
                         {msg.pendingProposal.movieTitle} •{" "}
                         {msg.pendingProposal.timeLabel}
                       </div>
-                      <div className="text-xs text-zinc-300">
+                      <div className="text-xs text-[var(--text-muted)]">
                         Seats:{" "}
-                        <span className="font-mono font-bold text-white">
+                        <span className="font-mono font-bold text-[var(--text)]">
                           {msg.pendingProposal.seatCodes.join(", ")}
                         </span>{" "}
                         ({msg.pendingProposal.totalPriceFormatted})
@@ -202,7 +209,7 @@ export function BookingAssistant() {
                         type="button"
                         disabled={loading}
                         onClick={() => sendMessage("Yes, confirm and hold these seats")}
-                        className="w-full rounded-full bg-amber-400 py-2 text-xs font-semibold text-black hover:bg-amber-300 transition"
+                        className="w-full rounded-full bg-[var(--accent)] py-2 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition"
                       >
                         Confirm & Hold Seats (10 min)
                       </button>
@@ -210,14 +217,14 @@ export function BookingAssistant() {
                   )}
 
                   {msg.heldConfirmation && (
-                    <div className="mt-2 w-[90%] rounded-2xl border border-emerald-400/35 bg-emerald-400/10 p-3 space-y-2">
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                    <div className="mt-2 w-[90%] rounded-2xl border border-[#6dbe8a]/40 bg-[#6dbe8a]/15 p-3 space-y-2">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#6dbe8a]">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Seats Locked for 10 Min
                       </div>
-                      <div className="text-xs text-zinc-200">
+                      <div className="text-xs text-[var(--text)]">
                         Seats{" "}
-                        <span className="font-mono font-bold text-white">
+                        <span className="font-mono font-bold text-[var(--text)]">
                           {msg.heldConfirmation.seatCodes.join(", ")}
                         </span>{" "}
                         are held for you. Complete payment yourself on the checkout page:
@@ -225,7 +232,7 @@ export function BookingAssistant() {
                       <Link
                         href={msg.heldConfirmation.checkoutPath}
                         onClick={() => setOpen(false)}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white py-2 text-xs font-semibold text-black hover:bg-zinc-200 transition"
+                        className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] py-2 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-95 transition"
                       >
                         Open 3D Seat Map & Checkout
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -236,7 +243,7 @@ export function BookingAssistant() {
               ))}
 
               {loading && (
-                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.08] bg-[#16161d]/90 px-3.5 py-2 text-[11px] text-[#a39e95]">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--hairline)] bg-[#16161d]/90 px-3.5 py-2 text-[11px] text-[var(--text-muted)]">
                   <span className="flex items-center gap-1">
                     <span
                       className="h-1.5 w-1.5 rounded-full animate-pulse"
@@ -264,7 +271,7 @@ export function BookingAssistant() {
                     key={p}
                     type="button"
                     onClick={() => sendMessage(p)}
-                    className="shrink-0 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-white/10 transition"
+                    className="shrink-0 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] hover:bg-[var(--surface-2)] transition"
                   >
                     {p}
                   </button>
@@ -278,7 +285,7 @@ export function BookingAssistant() {
                 e.preventDefault();
                 sendMessage(input);
               }}
-              className="flex items-center gap-2 border-t border-white/10 p-3"
+              className="flex items-center gap-2 border-t border-[var(--hairline)] p-3"
             >
               <input
                 type="text"
@@ -286,13 +293,13 @@ export function BookingAssistant() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask for showtimes or seats..."
                 aria-label="Message booking assistant"
-                className="flex-1 rounded-full border border-white/15 bg-black/60 px-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-white/40 focus:outline-none"
+                className="flex-1 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-2 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-white/40 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send message"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-black hover:bg-amber-300 transition disabled:opacity-40"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>

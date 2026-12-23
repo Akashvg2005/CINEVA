@@ -179,7 +179,7 @@ export function TheaterSetupPanel({
   return (
     <div className="space-y-8">
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/12 px-4 py-3 text-xs text-rose-200">
+        <div className="rounded-xl border border-[#e07a7a]/40 bg-[#e07a7a]/15 px-4 py-3 text-xs text-[#e07a7a]">
           {error}
         </div>
       )}
@@ -191,21 +191,21 @@ export function TheaterSetupPanel({
           className="cineva-panel rounded-3xl p-6 space-y-5"
         >
           <div>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#e8b86d]">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--accent)]">
               <Building2 className="h-3.5 w-3.5" />
               New Venue Provisioning
             </div>
-            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#f3eee6]">
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[var(--text)]">
               Create New Theater
             </h3>
-            <p className="mt-0.5 text-xs text-[#a39e95]">
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               Launch a new cinema for yourself or onboard a brand-new Theater
               Owner with their first auditorium screen ready to book.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95] sm:col-span-2">
+            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] sm:col-span-2">
               Theater Name *
               <input
                 type="text"
@@ -216,7 +216,7 @@ export function TheaterSetupPanel({
                 className="cineva-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-xs"
               />
             </label>
-            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               City *
               <input
                 type="text"
@@ -227,7 +227,7 @@ export function TheaterSetupPanel({
                 className="cineva-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-xs"
               />
             </label>
-            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Address *
               <input
                 type="text"
@@ -241,9 +241,9 @@ export function TheaterSetupPanel({
           </div>
 
           {/* Owner Assignment */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#14141c] p-4 space-y-3">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#c2bbb0]">
-              <UserPlus className="h-3.5 w-3.5 text-[#e8b86d]" />
+          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4 space-y-3">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+              <UserPlus className="h-3.5 w-3.5 text-[var(--accent)]" />
               Theater Owner Assignment
             </div>
 
@@ -253,8 +253,8 @@ export function TheaterSetupPanel({
                 onClick={() => setOwnerMode("self")}
                 className={`rounded-xl border py-2 px-3 transition ${
                   ownerMode === "self"
-                    ? "border-[#e8b86d]/70 bg-[#e8b86d]/14 text-[#f3d398] font-semibold"
-                    : "border-white/[0.08] bg-[#101016] text-[#a39e95] hover:text-[#f3eee6]"
+                    ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--accent)] font-semibold"
+                    : "border-[var(--hairline)] bg-[var(--surface-1)] text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 My Account
@@ -264,8 +264,8 @@ export function TheaterSetupPanel({
                 onClick={() => setOwnerMode("new_owner")}
                 className={`rounded-xl border py-2 px-3 transition ${
                   ownerMode === "new_owner"
-                    ? "border-amber-400/60 bg-[#e8b86d]/14 text-[#f3d398] font-semibold"
-                    : "border-white/[0.08] bg-[#101016] text-[#a39e95] hover:text-[#f3eee6]"
+                    ? "border-amber-400/60 bg-[var(--surface-2)] text-[var(--accent)] font-semibold"
+                    : "border-[var(--hairline)] bg-[var(--surface-1)] text-[var(--text-muted)] hover:text-[var(--text)]"
                 }`}
               >
                 New Owner
@@ -276,8 +276,8 @@ export function TheaterSetupPanel({
                   onClick={() => setOwnerMode("existing_owner")}
                   className={`rounded-xl border py-2 px-3 transition ${
                     ownerMode === "existing_owner"
-                      ? "border-emerald-400/60 bg-emerald-500/12 text-emerald-200 font-semibold"
-                      : "border-white/[0.08] bg-[#101016] text-[#a39e95] hover:text-[#f3eee6]"
+                      ? "border-emerald-400/60 bg-[#6dbe8a]/15 text-[#6dbe8a] font-semibold"
+                      : "border-[var(--hairline)] bg-[var(--surface-1)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   Existing Owner
@@ -331,17 +331,17 @@ export function TheaterSetupPanel({
           </div>
 
           {/* Optional Initial Auditorium Screen */}
-          <div className="rounded-2xl border border-white/[0.08] bg-[#111117] p-4 space-y-3">
-            <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-[#d6d0c6]">
+          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4 space-y-3">
+            <label className="flex cursor-pointer items-center justify-between gap-2 text-xs text-[var(--text)]">
               <span className="inline-flex items-center gap-2 font-medium">
-                <Monitor className="h-3.5 w-3.5 text-[#e8b86d]" />
+                <Monitor className="h-3.5 w-3.5 text-[var(--accent)]" />
                 Create first auditorium screen automatically
               </span>
               <input
                 type="checkbox"
                 checked={createInitialScreen}
                 onChange={(e) => setCreateInitialScreen(e.target.checked)}
-                className="accent-[#e8b86d]"
+                className="accent-[var(--accent)]"
               />
             </label>
 
@@ -361,7 +361,7 @@ export function TheaterSetupPanel({
                   onChange={(e) => setInitScreenFormat(e.target.value)}
                   className="cineva-input col-span-2 sm:col-span-2 rounded-xl px-3 py-2 text-xs"
                 />
-                <label className="font-mono text-[10px] text-[#a39e95]">
+                <label className="font-mono text-[10px] text-[var(--text-muted)]">
                   ROWS (4-10)
                   <input
                     type="number"
@@ -372,7 +372,7 @@ export function TheaterSetupPanel({
                     className="cineva-input mt-1 w-full rounded-lg px-2.5 py-1.5 text-xs"
                   />
                 </label>
-                <label className="font-mono text-[10px] text-[#a39e95]">
+                <label className="font-mono text-[10px] text-[var(--text-muted)]">
                   SEATS/ROW (6-14)
                   <input
                     type="number"
@@ -383,7 +383,7 @@ export function TheaterSetupPanel({
                     className="cineva-input mt-1 w-full rounded-lg px-2.5 py-1.5 text-xs"
                   />
                 </label>
-                <div className="col-span-2 flex items-end pb-1.5 text-xs text-[#e8b86d] font-mono">
+                <div className="col-span-2 flex items-end pb-1.5 text-xs text-[var(--accent)] font-mono">
                   Capacity preview: {initScreenRows * initScreenCols} seats
                 </div>
               </div>
@@ -393,7 +393,7 @@ export function TheaterSetupPanel({
           <button
             type="submit"
             disabled={creatingTheater}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#e8b86d] py-3 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] transition disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-50"
           >
             {creatingTheater ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -414,20 +414,20 @@ export function TheaterSetupPanel({
           className="cineva-panel h-fit rounded-3xl p-6 space-y-4"
         >
           <div>
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[#e8b86d]">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-[var(--accent)]">
               <Plus className="h-3.5 w-3.5" />
               Expand Capacity
             </div>
-            <h3 className="mt-1 font-serif text-2xl font-semibold text-[#f3eee6]">
+            <h3 className="mt-1 font-serif text-2xl font-semibold text-[var(--text)]">
               Add New Screen
             </h3>
-            <p className="mt-0.5 text-xs text-[#a39e95]">
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               Add a 3D-ready auditorium hall with tiered STANDARD, PREMIUM &amp;
               VIP seats.
             </p>
           </div>
 
-          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
             Select Theater
             <select
               value={targetCinemaId || cinemas[0]?.id || ""}
@@ -442,7 +442,7 @@ export function TheaterSetupPanel({
             </select>
           </label>
 
-          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
             Screen Name *
             <input
               type="text"
@@ -454,7 +454,7 @@ export function TheaterSetupPanel({
             />
           </label>
 
-          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+          <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
             Projection Format
             <input
               type="text"
@@ -467,7 +467,7 @@ export function TheaterSetupPanel({
           </label>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a39e95]">
+            <label className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
               Rows (4-10)
               <input
                 type="number"
@@ -478,7 +478,7 @@ export function TheaterSetupPanel({
                 className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
               />
             </label>
-            <label className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a39e95]">
+            <label className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
               Seats / Row (6-14)
               <input
                 type="number"
@@ -491,14 +491,14 @@ export function TheaterSetupPanel({
             </label>
           </div>
 
-          <div className="rounded-xl border border-[#e8b86d]/25 bg-[#e8b86d]/[0.08] px-3.5 py-2.5 text-xs text-[#f3d398] font-mono">
+          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs text-[var(--accent)] font-mono">
             3D Seat Map Preview: {screenRows * screenCols} seats (VIP back rows + couple seating)
           </div>
 
           <button
             type="submit"
             disabled={addingScreen || cinemas.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#e8b86d] py-3 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] transition disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-50"
           >
             {addingScreen ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -513,8 +513,8 @@ export function TheaterSetupPanel({
       {/* Directory of Managed Theaters & Screens */}
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-[#e8b86d]" />
-          <h3 className="font-serif text-2xl text-[#f3eee6]">
+          <Users className="h-4 w-4 text-[var(--accent)]" />
+          <h3 className="font-serif text-2xl text-[var(--text)]">
             Your Theaters &amp; Screens ({cinemas.length})
           </h3>
         </div>
@@ -529,34 +529,34 @@ export function TheaterSetupPanel({
                 className="cineva-panel rounded-2xl p-5 space-y-3"
               >
                 <div>
-                  <h4 className="font-serif text-xl font-semibold text-[#f3eee6]">
+                  <h4 className="font-serif text-xl font-semibold text-[var(--text)]">
                     {cinema.name}
                   </h4>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-[#a39e95]">
-                    <MapPin className="h-3 w-3 text-[#e8b86d]" />
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-[var(--text-muted)]">
+                    <MapPin className="h-3 w-3 text-[var(--accent)]" />
                     {cinema.city} — {cinema.address}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] font-mono text-[#c2bbb0]">
+                <div className="flex items-center gap-3 text-[11px] font-mono text-[var(--text-muted)]">
                   <span>{cinemaScreens.length} screens</span>
                   <span className="text-zinc-600">•</span>
                   <span>{totalSeats} total seats</span>
                 </div>
 
-                <div className="space-y-1.5 pt-2 border-t border-white/[0.08]">
+                <div className="space-y-1.5 pt-2 border-t border-[var(--hairline)]">
                   {cinemaScreens.length === 0 ? (
-                    <p className="text-[11px] text-[#7c776f]">
+                    <p className="text-[11px] text-[var(--text-muted)]">
                       No screens added yet.
                     </p>
                   ) : (
                     cinemaScreens.map((sc) => (
                       <div
                         key={sc.id}
-                        className="flex items-center justify-between rounded-xl bg-[#121218] px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded-xl bg-[var(--surface-1)] px-3 py-2 text-xs"
                       >
-                        <span className="truncate text-[#d6d0c6]">{sc.name}</span>
-                        <span className="font-mono text-[10px] text-[#a39e95] shrink-0 ml-2">
+                        <span className="truncate text-[var(--text)]">{sc.name}</span>
+                        <span className="font-mono text-[10px] text-[var(--text-muted)] shrink-0 ml-2">
                           {sc.format} · {sc.seatCount}
                         </span>
                       </div>

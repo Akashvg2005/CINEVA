@@ -7,6 +7,7 @@ import {
   MoodRecommendations,
   type RecommendationItem,
 } from "./MoodRecommendations";
+import { applyDynamicPosterAccent, useTheme } from "./ThemeProvider";
 
 export function HomeShowcase({
   movies,
@@ -15,6 +16,7 @@ export function HomeShowcase({
   movies: MovieDTO[];
   initialRecommendations?: RecommendationItem[];
 }) {
+  const { theme } = useTheme();
   const featuredMovies = useMemo(() => {
     const f = movies.filter((m) => m.featured);
     return f.length > 0 ? f.slice(0, 6) : movies.slice(0, 5);
@@ -25,24 +27,21 @@ export function HomeShowcase({
 
   const ambientMovie = hoveredMovie ?? featuredMovies[heroIndex] ?? movies[0];
 
-  // Dynamic poster-driven accent palette across the entire room
+  // Dynamically adapt focused poster accent while keeping WCAG contrast per theme
   useEffect(() => {
     if (!ambientMovie) return;
-    document.documentElement.style.setProperty(
-      "--cineva-accent",
-      ambientMovie.accentColor || "#e8b86d"
+    applyDynamicPosterAccent(
+      ambientMovie.accentColor,
+      ambientMovie.secondaryColor,
+      theme
     );
-    document.documentElement.style.setProperty(
-      "--cineva-secondary",
-      ambientMovie.secondaryColor || "#3a2314"
-    );
-  }, [ambientMovie]);
+  }, [ambientMovie, theme]);
 
   if (movies.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-6 pt-36 pb-24 text-center space-y-4">
-        <h1 className="font-serif text-4xl text-[#f3eee6]">Now Playing Soon</h1>
-        <p className="text-[#a39e95]">
+        <h1 className="font-serif text-4xl text-[var(--text)]">Now Playing Soon</h1>
+        <p className="text-[var(--text-muted)]">
           Upcoming screenings are being scheduled. Please check back shortly.
         </p>
       </div>

@@ -207,8 +207,8 @@ export function AdminDashboardClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-32 text-[#a39e95] gap-2 text-sm">
-        <Loader2 className="h-5 w-5 animate-spin text-[#e8b86d]" />
+      <div className="flex items-center justify-center py-32 text-[var(--text-muted)] gap-2 text-sm">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
         Loading studio console...
       </div>
     );
@@ -216,7 +216,7 @@ export function AdminDashboardClient() {
 
   if (!data) {
     return (
-      <div className="cineva-panel rounded-2xl p-8 text-center text-[#a39e95]">
+      <div className="cineva-panel rounded-2xl p-8 text-center text-[var(--text-muted)]">
         Unable to load admin data.
       </div>
     );
@@ -230,7 +230,7 @@ export function AdminDashboardClient() {
   return (
     <div className="space-y-8">
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -246,8 +246,8 @@ export function AdminDashboardClient() {
               onClick={() => setTab(id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
                 tab === id
-                  ? "bg-[#e8b86d] text-[#07070a] font-semibold shadow-lg shadow-[#e8b86d]/20"
-                  : "border border-white/[0.08] bg-[#111117] text-[#c2bbb0] hover:bg-white/[0.08] hover:text-[#f3eee6]"
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-lg shadow-black/10"
+                  : "border border-[var(--hairline)] bg-[var(--surface-1)] text-[var(--text-muted)] hover:bg-white/[0.08] hover:text-[var(--text)]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export function AdminDashboardClient() {
         </div>
 
         {statusMessage && (
-          <span className="rounded-full border border-emerald-400/25 bg-emerald-500/12 px-4 py-1.5 text-xs text-emerald-300">
+          <span className="rounded-full border border-[#6dbe8a]/35 bg-[#6dbe8a]/15 px-4 py-1.5 text-xs text-[#6dbe8a]">
             {statusMessage}
           </span>
         )}
@@ -267,52 +267,52 @@ export function AdminDashboardClient() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <div className="cineva-panel rounded-2xl p-5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
                 <span>Total Revenue</span>
-                <DollarSign className="h-4 w-4 text-[#e8b86d]" />
+                <DollarSign className="h-4 w-4 text-[var(--accent)]" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+              <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
                 {formatCents(data.analytics.totalRevenueCents)}
               </div>
             </div>
 
             <div className="cineva-panel rounded-2xl p-5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
                 <span>Confirmed Orders</span>
-                <Ticket className="h-4 w-4 text-emerald-400" />
+                <Ticket className="h-4 w-4 text-[#6dbe8a]" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+              <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
                 {data.analytics.confirmedBookingsCount}
               </div>
             </div>
 
             <div className="cineva-panel rounded-2xl p-5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
                 <span>Tickets Issued</span>
-                <Users className="h-4 w-4 text-[#e8b86d]" />
+                <Users className="h-4 w-4 text-[var(--accent)]" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+              <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
                 {data.analytics.confirmedSeatsCount}
               </div>
             </div>
 
             <div className="cineva-panel rounded-2xl p-5">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
                 <span>Active Holds</span>
-                <BarChart3 className="h-4 w-4 text-[#e8b86d]" />
+                <BarChart3 className="h-4 w-4 text-[var(--accent)]" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+              <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
                 {data.analytics.activeHoldsCount}
               </div>
             </div>
           </div>
 
           <div className="cineva-panel rounded-3xl p-6 space-y-4">
-            <h2 className="font-serif text-2xl text-[#f3eee6]">
+            <h2 className="font-serif text-2xl text-[var(--text)]">
               Box Office Revenue by Film
             </h2>
             {data.analytics.revenueByMovie.length === 0 ? (
-              <p className="text-sm text-[#a39e95]">
+              <p className="text-sm text-[var(--text-muted)]">
                 No confirmed ticket sales recorded yet.
               </p>
             ) : (
@@ -320,12 +320,12 @@ export function AdminDashboardClient() {
                 {data.analytics.revenueByMovie.map((row) => (
                   <div key={row.movieId} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#f3eee6]">{row.title}</span>
-                      <span className="font-mono text-[#c2bbb0]">
+                      <span className="font-medium text-[var(--text)]">{row.title}</span>
+                      <span className="font-mono text-[var(--text-muted)]">
                         {formatCents(row.revenueCents)} ({row.tickets} tickets)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -363,7 +363,7 @@ export function AdminDashboardClient() {
           <TmdbImporterPanel onImported={() => void loadOverview()} />
 
           <div className="space-y-4">
-            <h2 className="font-serif text-2xl text-[#f3eee6]">
+            <h2 className="font-serif text-2xl text-[var(--text)]">
               Active Film Catalog ({data.movies.length})
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -378,24 +378,24 @@ export function AdminDashboardClient() {
                     <img
                       src={m.posterUrl}
                       alt={m.title}
-                      className="h-20 w-14 shrink-0 rounded-lg object-cover bg-[#0e0e13]"
+                      className="h-20 w-14 shrink-0 rounded-lg object-cover bg-[var(--surface-1)]"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-serif text-base font-semibold text-[#f3eee6] truncate">
+                        <h3 className="font-serif text-base font-semibold text-[var(--text)] truncate">
                           {m.title}
                         </h3>
                         {m.featured && (
-                          <span className="rounded-full bg-[#e8b86d]/14 px-2 py-0.5 font-mono text-[9px] text-[#e8b86d] shrink-0">
+                          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[9px] text-[var(--accent)] shrink-0">
                             Hero
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[#a39e95] truncate">
+                      <p className="text-[11px] text-[var(--text-muted)] truncate">
                         {m.director} · {m.rating} · {m.durationMinutes}m
                       </p>
                       <div className="mt-1.5 flex items-center gap-2 text-[10px] font-mono">
-                        <span className={hasTrailer ? "text-emerald-300 inline-flex items-center gap-1" : "text-[#7c776f]"}>
+                        <span className={hasTrailer ? "text-[#6dbe8a] inline-flex items-center gap-1" : "text-[var(--text-muted)]"}>
                           <Play className="h-2.5 w-2.5" />
                           {hasTrailer ? "Trailer" : "No trailer"}
                         </span>
@@ -404,14 +404,14 @@ export function AdminDashboardClient() {
                             href={imdbHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[#e8b86d] hover:underline"
+                            className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
                           >
                             <Star className="h-2.5 w-2.5" />
                             IMDb {m.imdbScore.toFixed(1)}
                             <ExternalLink className="h-2.5 w-2.5" />
                           </a>
                         ) : (
-                          <span className="text-[#7c776f]">IMDb {m.imdbScore.toFixed(1)}</span>
+                          <span className="text-[var(--text-muted)]">IMDb {m.imdbScore.toFixed(1)}</span>
                         )}
                       </div>
                     </div>
@@ -426,7 +426,7 @@ export function AdminDashboardClient() {
       {tab === "shows" && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
           <div className="space-y-3">
-            <h2 className="font-serif text-2xl text-[#f3eee6]">
+            <h2 className="font-serif text-2xl text-[var(--text)]">
               Showtimes &amp; Tier Pricing (USD)
             </h2>
             <div className="space-y-2.5">
@@ -442,10 +442,10 @@ export function AdminDashboardClient() {
                     className="cineva-panel rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <div className="font-serif text-lg text-[#f3eee6]">
+                      <div className="font-serif text-lg text-[var(--text)]">
                         {sh.movie.title}
                       </div>
-                      <div className="text-xs text-[#a39e95]">
+                      <div className="text-xs text-[var(--text-muted)]">
                         {sh.screen.cinema.name} · {sh.screen.name} ·{" "}
                         {formatShowDate(sh.startTime)} {formatShowTime(sh.startTime)} ·{" "}
                         {sh.format} ({sh._count.bookingSeats} sold)
@@ -455,7 +455,7 @@ export function AdminDashboardClient() {
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       {(["STANDARD", "PREMIUM", "VIP"] as const).map((tier) => (
                         <label key={tier} className="flex items-center gap-1 font-mono">
-                          <span className="text-[10px] text-[#a39e95]">{tier[0]}:$</span>
+                          <span className="text-[10px] text-[var(--text-muted)]">{tier[0]}:$</span>
                           <input
                             type="number"
                             min={1}
@@ -476,7 +476,7 @@ export function AdminDashboardClient() {
                       <button
                         type="button"
                         onClick={() => handleUpdateShowPrice(sh.id)}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#1b1b24] px-3 py-1.5 text-xs text-[#f3eee6] hover:bg-[#e8b86d]/14 transition"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-xs text-[var(--text)] hover:bg-[#e8b86d]/14 transition"
                       >
                         <Save className="h-3 w-3" /> Save
                       </button>
@@ -491,8 +491,8 @@ export function AdminDashboardClient() {
             onSubmit={handleCreateShow}
             className="cineva-panel h-fit rounded-3xl p-6 space-y-3.5"
           >
-            <h3 className="flex items-center gap-2 font-serif text-xl text-[#f3eee6]">
-              <CalendarPlus className="h-4 w-4 text-[#e8b86d]" />
+            <h3 className="flex items-center gap-2 font-serif text-xl text-[var(--text)]">
+              <CalendarPlus className="h-4 w-4 text-[var(--accent)]" />
               Schedule Showtime
             </h3>
             <select
@@ -539,7 +539,7 @@ export function AdminDashboardClient() {
                 className="cineva-input rounded-xl px-3 py-2 text-xs"
               />
             </div>
-            <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-[#a39e95]">
+            <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-[var(--text-muted)]">
               <label>
                 STD ($)
                 <input
@@ -577,7 +577,7 @@ export function AdminDashboardClient() {
             <button
               type="submit"
               disabled={schedulingShow}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#e8b86d] py-3 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] transition disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-50"
             >
               {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {schedulingShow ? "Publishing..." : "Publish Showtime"}

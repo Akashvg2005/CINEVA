@@ -16,12 +16,10 @@ export function MovieReviewsSection({
   slug,
   initialSummary,
   initialReviews,
-  accentColor = "#e8b86d",
 }: {
   slug: string;
   initialSummary: string;
   initialReviews: ReviewDTO[];
-  accentColor?: string;
 }) {
   const [summary, setSummary] = useState(initialSummary);
   const [reviews, setReviews] = useState<ReviewDTO[]>(initialReviews);
@@ -58,32 +56,36 @@ export function MovieReviewsSection({
 
   return (
     <section className="mt-12 space-y-6" aria-label="Spoiler-free reviews">
-      <div
-        className="cineva-panel rounded-3xl p-6 sm:p-7 space-y-2.5"
-        style={{ borderColor: `${accentColor}33` }}
-      >
+      <div className="cineva-panel rounded-3xl p-6 sm:p-7 space-y-2.5">
         <div
           className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em]"
-          style={{ color: accentColor }}
+          style={{ color: "var(--accent)" }}
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>Audience Consensus</span>
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] text-emerald-300">
+          <span
+            className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium"
+            style={{
+              backgroundColor: "rgba(109,190,138,0.14)",
+              color: "#6dbe8a",
+              border: "1px solid rgba(109,190,138,0.3)",
+            }}
+          >
             <ShieldCheck className="h-3 w-3" /> Spoiler-Free
           </span>
         </div>
-        <p className="text-sm sm:text-[15px] leading-relaxed text-[#d6d0c6]">
+        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--text)] opacity-90">
           {summary}
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-3">
-          <h3 className="font-serif text-2xl font-medium text-[#f3eee6]">
+          <h3 className="font-serif text-2xl font-medium text-[var(--text)]">
             Audience &amp; Critic Notes ({reviews.length})
           </h3>
           {reviews.length === 0 ? (
-            <div className="cineva-panel rounded-2xl p-8 text-center text-xs text-[#a39e95]">
+            <div className="cineva-panel rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
               No reviews yet. Leave the first note.
             </div>
           ) : (
@@ -91,23 +93,27 @@ export function MovieReviewsSection({
               {reviews.map((rev) => {
                 const hidden = rev.hasSpoilers && !revealedIds[rev.id];
                 return (
-                  <div
-                    key={rev.id}
-                    className="cineva-panel rounded-2xl p-5 space-y-2"
-                  >
+                  <div key={rev.id} className="cineva-panel rounded-2xl p-5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-[#f3eee6]">
+                      <span className="text-sm font-medium text-[var(--text)]">
                         {rev.authorName}
                       </span>
                       <div className="flex items-center gap-2">
                         {rev.hasSpoilers && (
-                          <span className="rounded-full bg-rose-500/15 border border-rose-500/25 px-2 py-0.5 font-mono text-[10px] text-rose-300">
+                          <span
+                            className="rounded-full px-2 py-0.5 font-mono text-[10px]"
+                            style={{
+                              backgroundColor: "rgba(224,122,122,0.14)",
+                              color: "#e07a7a",
+                              border: "1px solid rgba(224,122,122,0.3)",
+                            }}
+                          >
                             Spoilers
                           </span>
                         )}
                         <span
                           className="inline-flex items-center gap-1 font-mono text-xs tabular-nums"
-                          style={{ color: accentColor }}
+                          style={{ color: "var(--accent)" }}
                         >
                           <Star className="h-3 w-3 fill-current" />
                           {rev.rating}/10
@@ -116,7 +122,7 @@ export function MovieReviewsSection({
                     </div>
 
                     {hidden ? (
-                      <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-[#0b0b10] p-3 text-xs text-[#a39e95]">
+                      <div className="flex items-center justify-between rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text-muted)]">
                         <span>Hidden to protect plot twists.</span>
                         <button
                           type="button"
@@ -124,14 +130,14 @@ export function MovieReviewsSection({
                             setRevealedIds((p) => ({ ...p, [rev.id]: true }))
                           }
                           className="inline-flex items-center gap-1 font-medium hover:underline"
-                          style={{ color: accentColor }}
+                          style={{ color: "var(--accent)" }}
                         >
                           <Eye className="h-3.5 w-3.5" /> Reveal
                         </button>
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <p className="text-sm leading-relaxed text-[#c9c3b8]">
+                        <p className="text-sm leading-relaxed text-[var(--text-muted)]">
                           {rev.content}
                         </p>
                         {rev.hasSpoilers && (
@@ -140,7 +146,7 @@ export function MovieReviewsSection({
                             onClick={() =>
                               setRevealedIds((p) => ({ ...p, [rev.id]: false }))
                             }
-                            className="inline-flex items-center gap-1 text-[11px] text-[#a39e95] hover:text-[#f3eee6]"
+                            className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
                           >
                             <EyeOff className="h-3 w-3" /> Hide Spoiler
                           </button>
@@ -158,8 +164,8 @@ export function MovieReviewsSection({
           onSubmit={handleSubmit}
           className="cineva-panel h-fit rounded-3xl p-6 space-y-3.5"
         >
-          <h4 className="flex items-center gap-2 font-serif text-xl font-medium text-[#f3eee6]">
-            <MessageSquarePlus className="h-4 w-4" style={{ color: accentColor }} />
+          <h4 className="flex items-center gap-2 font-serif text-xl font-medium text-[var(--text)]">
+            <MessageSquarePlus className="h-4 w-4" style={{ color: "var(--accent)" }} />
             Add a Review
           </h4>
           <div className="cineva-input-wrap">
@@ -172,7 +178,7 @@ export function MovieReviewsSection({
               className="cineva-input w-full rounded-[14px] px-3.5 py-2.5 text-xs"
             />
           </div>
-          <label className="flex items-center justify-between text-xs text-[#a39e95]">
+          <label className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>Rating</span>
             <select
               value={rating}
@@ -197,12 +203,12 @@ export function MovieReviewsSection({
               className="cineva-input w-full rounded-[14px] px-3.5 py-2.5 text-xs"
             />
           </div>
-          <label className="flex items-center gap-2 text-xs text-[#a39e95] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={hasSpoilers}
               onChange={(e) => setHasSpoilers(e.target.checked)}
-              className="accent-[#e8b86d]"
+              style={{ accentColor: "var(--accent)" }}
             />
             Contains plot spoilers
           </label>

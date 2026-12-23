@@ -103,37 +103,37 @@ export default function SignInPage() {
     <div className="min-h-screen px-4 pt-28 pb-20 sm:px-6">
       <div className="cineva-panel mx-auto grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl lg:grid-cols-[1.05fr_1fr]">
         {/* Editorial left panel */}
-        <div className="hidden flex-col justify-between border-r border-white/[0.08] bg-gradient-to-br from-[#16130e] via-[#0e0e13] to-[#0a0a0f] p-10 lg:flex">
+        <div className="hidden flex-col justify-between border-r border-[var(--hairline)] bg-gradient-to-br from-[var(--surface-2)] via-[var(--surface-1)] to-[var(--ink)] p-10 lg:flex">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b86d]">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
               <Clapperboard className="h-3.5 w-3.5" />
               CINEVA Access
             </div>
-            <h2 className="font-serif text-5xl font-medium leading-[1.03] text-[#f3eee6]">
+            <h2 className="font-serif text-5xl font-medium leading-[1.03] text-[var(--text)]">
               Private screenings,{" "}
-              <span className="italic text-[#e8b86d]">reserved.</span>
+              <span className="italic text-[var(--accent)]">reserved.</span>
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-[#a39e95]">
+            <p className="max-w-sm text-sm leading-relaxed text-[var(--text-muted)]">
               Sign in to access your digital QR passes, or manage movies,
               trailers, IMDb listings, screens, and owners across your cinemas.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 pt-10">
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-              <Film className="h-4 w-4 text-[#e8b86d] mb-2" />
-              <div className="font-mono text-lg font-medium text-[#f3eee6]">4K</div>
-              <div className="text-[11px] text-[#a39e95]">Laser &amp; 35mm</div>
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+              <Film className="h-4 w-4 text-[var(--accent)] mb-2" />
+              <div className="font-mono text-lg font-medium text-[var(--text)]">4K</div>
+              <div className="text-[11px] text-[var(--text-muted)]">Laser &amp; 35mm</div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-              <Building2 className="h-4 w-4 text-[#e8b86d] mb-2" />
-              <div className="font-mono text-lg font-medium text-[#f3eee6]">Ops</div>
-              <div className="text-[11px] text-[#a39e95]">Multi-Theater</div>
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+              <Building2 className="h-4 w-4 text-[var(--accent)] mb-2" />
+              <div className="font-mono text-lg font-medium text-[var(--text)]">Ops</div>
+              <div className="text-[11px] text-[var(--text-muted)]">Multi-Theater</div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-              <Sparkles className="h-4 w-4 text-[#e8b86d] mb-2" />
-              <div className="font-mono text-lg font-medium text-[#f3eee6]">3D</div>
-              <div className="text-[11px] text-[#a39e95]">Seat Preview</div>
+            <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-4">
+              <Sparkles className="h-4 w-4 text-[var(--accent)] mb-2" />
+              <div className="font-mono text-lg font-medium text-[var(--text)]">3D</div>
+              <div className="text-[11px] text-[var(--text-muted)]">Seat Preview</div>
             </div>
           </div>
         </div>
@@ -141,17 +141,17 @@ export default function SignInPage() {
         {/* Form panel */}
         <div className="p-7 sm:p-10 space-y-6">
           <div className="space-y-1">
-            <h1 className="font-serif text-3xl font-medium text-[#f3eee6] sm:text-4xl">
+            <h1 className="font-serif text-3xl font-medium text-[var(--text)] sm:text-4xl">
               {mode === "signin" ? "Welcome Back" : "Create Account"}
             </h1>
-            <p className="text-xs text-[#a39e95]">
+            <p className="text-xs text-[var(--text-muted)]">
               {mode === "signin"
                 ? "Sign in with a demo account or enter your credentials."
                 : "Join as a moviegoer or register your cinema."}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 rounded-xl border border-white/[0.08] bg-[#09090d] p-1 text-xs">
+          <div className="grid grid-cols-2 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-1 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -160,8 +160,8 @@ export default function SignInPage() {
               }}
               className={`rounded-lg py-2 font-medium transition-colors ${
                 mode === "signin"
-                  ? "bg-[var(--cineva-accent)] text-[#07070a] font-semibold"
-                  : "text-[#a39e95] hover:text-[#f3eee6]"
+                  ? "bg-[var(--cineva-accent)] text-[var(--accent-ink)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               Sign In
@@ -174,8 +174,8 @@ export default function SignInPage() {
               }}
               className={`rounded-lg py-2 font-medium transition-colors ${
                 mode === "register"
-                  ? "bg-[var(--cineva-accent)] text-[#07070a] font-semibold"
-                  : "text-[#a39e95] hover:text-[#f3eee6]"
+                  ? "bg-[var(--cineva-accent)] text-[var(--accent-ink)] font-semibold"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
               }`}
             >
               Register
@@ -184,7 +184,7 @@ export default function SignInPage() {
 
           {mode === "signin" && (
             <div className="space-y-2">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7c776f]">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Quick Demo Fill
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -193,7 +193,7 @@ export default function SignInPage() {
                   onClick={() => fillDemo("demo@cineva.film", "cineva123")}
                   className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <Sparkles className="h-3 w-3 text-[#e8b86d]" />
+                  <Sparkles className="h-3 w-3 text-[var(--accent)]" />
                   Member
                 </button>
                 <button
@@ -201,7 +201,7 @@ export default function SignInPage() {
                   onClick={() => fillDemo("owner@cineva.film", "owner123")}
                   className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <Building2 className="h-3 w-3 text-[#e8b86d]" />
+                  <Building2 className="h-3 w-3 text-[var(--accent)]" />
                   Owner
                 </button>
                 <button
@@ -209,7 +209,7 @@ export default function SignInPage() {
                   onClick={() => fillDemo("admin@cineva.film", "admin123")}
                   className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <ShieldCheck className="h-3 w-3 text-[#e8b86d]" />
+                  <ShieldCheck className="h-3 w-3 text-[var(--accent)]" />
                   Admin
                 </button>
               </div>
@@ -217,7 +217,7 @@ export default function SignInPage() {
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="rounded-xl border border-[#e07a7a]/40 bg-[#e07a7a]/15 px-3.5 py-2.5 text-xs text-[#e07a7a]">
               {error}
             </div>
           )}
@@ -231,8 +231,8 @@ export default function SignInPage() {
                     onClick={() => setAccountType("USER")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs transition ${
                       accountType === "USER"
-                        ? "border-[#e8b86d]/70 bg-[#e8b86d]/12 text-[#f3eee6] font-medium"
-                        : "border-white/[0.08] bg-[#16161d] text-[#a39e95]"
+                        ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)] font-medium"
+                        : "border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--text-muted)]"
                     }`}
                   >
                     <User className="h-3.5 w-3.5" />
@@ -243,8 +243,8 @@ export default function SignInPage() {
                     onClick={() => setAccountType("THEATER_OWNER")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs transition ${
                       accountType === "THEATER_OWNER"
-                        ? "border-[#e8b86d]/70 bg-[#e8b86d]/12 text-[#f3eee6] font-medium"
-                        : "border-white/[0.08] bg-[#16161d] text-[#a39e95]"
+                        ? "border-[var(--accent)] bg-[var(--surface-2)] text-[var(--text)] font-medium"
+                        : "border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--text-muted)]"
                     }`}
                   >
                     <Building2 className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export default function SignInPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                     Full Name
                   </label>
                   <div className="cineva-input-wrap">
@@ -269,8 +269,8 @@ export default function SignInPage() {
                 </div>
 
                 {accountType === "THEATER_OWNER" && (
-                  <div className="space-y-2.5 rounded-2xl border border-[#e8b86d]/25 bg-[#e8b86d]/[0.04] p-3.5">
-                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#e8b86d]">
+                  <div className="space-y-2.5 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--accent)]">
                       First Cinema Setup
                     </div>
                     <input
@@ -304,7 +304,7 @@ export default function SignInPage() {
             )}
 
             <div className="space-y-1.5">
-              <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+              <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Email Address
               </label>
               <div className="cineva-input-wrap">
@@ -320,7 +320,7 @@ export default function SignInPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+              <label className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 Password
               </label>
               <div className="cineva-input-wrap">

@@ -1,79 +1,148 @@
 @import "tailwindcss";
 
+/* =========================================================
+   CINEVA 3-THEME COLOR TOKEN SYSTEM
+   Theme A: Storm Gray (default, dark)
+   Theme B: Pale Sky (light)
+   Theme C: Honeydew (light)
+   ========================================================= */
+
+:root,
+[data-theme="storm"] {
+  --ink: #1b1f24;
+  --ink-deep: #14181d;
+  --surface-1: #242a31;
+  --surface-1-glass: rgba(36, 42, 49, 0.58);
+  --surface-2: #2d343d;
+  --hairline: rgba(226, 232, 240, 0.1);
+  --text: #e9edf2;
+  --text-muted: #9aa5b1;
+  --accent-base: #9fc3d9;
+  --accent-2-base: #c9d6df;
+  --accent: var(--poster-accent, var(--accent-base));
+  --accent-2: var(--poster-accent-2, var(--accent-2-base));
+  --accent-ink: #14181d;
+  --top-highlight: rgba(255, 255, 255, 0.06);
+  --card-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.65);
+  --blob-opacity: 0.22;
+  --grain-blend: screen;
+  --grain-opacity: 0.045;
+  --vignette-edge: rgba(8, 10, 12, 0.5);
+  --scrim: rgba(20, 24, 29, 0.72);
+  --seat-taken: #5c6670;
+  --stage-bg: #11151a;
+  --stage-deep: #0c0f13;
+  color-scheme: dark;
+}
+
+[data-theme="sky"] {
+  --ink: #eef5fa;
+  --ink-deep: #e2edf6;
+  --surface-1: #f8fbfd;
+  --surface-1-glass: rgba(248, 251, 253, 0.66);
+  --surface-2: #e1edf5;
+  --hairline: rgba(30, 58, 82, 0.12);
+  --text: #14283a;
+  --text-muted: #4f6578;
+  --accent-base: #3e7cb1;
+  --accent-2-base: #9cc7e6;
+  --accent: var(--poster-accent, var(--accent-base));
+  --accent-2: var(--poster-accent-2, var(--accent-2-base));
+  --accent-ink: #ffffff;
+  --top-highlight: rgba(255, 255, 255, 0.65);
+  --card-shadow: 0 16px 36px -20px rgba(20, 40, 58, 0.18);
+  --blob-opacity: 0.18;
+  --grain-blend: multiply;
+  --grain-opacity: 0.032;
+  --vignette-edge: rgba(30, 58, 82, 0.08);
+  --scrim: rgba(238, 245, 250, 0.72);
+  --seat-taken: #a8b3bd;
+  --stage-bg: #151a20;
+  --stage-deep: #0e1217;
+  color-scheme: light;
+}
+
+[data-theme="honeydew"] {
+  --ink: #f0f7f1;
+  --ink-deep: #e5f0e7;
+  --surface-1: #f9fcf9;
+  --surface-1-glass: rgba(249, 252, 249, 0.68);
+  --surface-2: #e2efe4;
+  --hairline: rgba(31, 61, 42, 0.12);
+  --text: #173325;
+  --text-muted: #4f6b5a;
+  --accent-base: #3f7f52;
+  --accent-2-base: #c9e4cf;
+  --accent: var(--poster-accent, var(--accent-base));
+  --accent-2: var(--poster-accent-2, var(--accent-2-base));
+  --accent-ink: #ffffff;
+  --top-highlight: rgba(255, 255, 255, 0.68);
+  --card-shadow: 0 16px 36px -20px rgba(23, 51, 37, 0.18);
+  --blob-opacity: 0.18;
+  --grain-blend: multiply;
+  --grain-opacity: 0.03;
+  --vignette-edge: rgba(31, 61, 42, 0.08);
+  --scrim: rgba(240, 247, 241, 0.72);
+  --seat-taken: #a8b3bd;
+  --stage-bg: #141918;
+  --stage-deep: #0d1210;
+  color-scheme: light;
+}
+
+/* Shared semantic status colors */
 :root {
-  --background: #07070a;
-  --background-deep: #0b0a10;
-  --surface-1: #0e0e13;
-  --surface-2: #16161d;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --foreground: #f3eee6;
-  --muted: #a39e95;
-  --cineva-accent: #e8b86d;
-  --cineva-accent-deep: #c99242;
-  --cineva-secondary: #3a2314;
+  --status-warning: #e0a458;
+  --status-success: #6dbe8a;
+  --status-error: #e07a7a;
   --font-display: var(--font-fraunces), "Playfair Display", Georgia, serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--ink);
+  --color-foreground: var(--text);
   --font-sans: var(--font-sans);
   --font-serif: var(--font-display);
   --font-mono: var(--font-mono);
 }
 
-html {
-  background-color: var(--background);
-  color: var(--foreground);
-  scroll-behavior: smooth;
-}
-
+html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
+  background-color: var(--ink);
+  color: var(--text);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Visible accessible focus ring in dynamic accent color */
+/* Accessible focus ring in active theme accent */
 :focus-visible {
-  outline: 2px solid var(--cineva-accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 /* =========================================================
-   LAYER 1-5: Global Layered Screening-Room Background
-   Pure GPU composited transform / opacity only
+   LAYER 1-5: Global Layered Ambient Background System
+   Pure transform / opacity animations
    ========================================================= */
 @keyframes ambient-drift-a {
-  0%, 100% {
-    transform: translate3d(0%, 0%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(6%, 5%, 0) scale(1.08);
-  }
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(6%, 5%, 0) scale(1.08); }
 }
 
 @keyframes ambient-drift-b {
-  0%, 100% {
-    transform: translate3d(0%, 0%, 0) scale(1.04);
-  }
-  50% {
-    transform: translate3d(-7%, -4%, 0) scale(0.96);
-  }
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.04); }
+  50% { transform: translate3d(-7%, -4%, 0) scale(0.96); }
 }
 
 @keyframes ambient-drift-c {
-  0%, 100% {
-    transform: translate3d(0%, 0%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(4%, -7%, 0) scale(1.1);
-  }
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(4%, -7%, 0) scale(1.1); }
 }
 
 @keyframes grain-shift {
@@ -85,53 +154,20 @@ body {
 }
 
 @keyframes dust-float {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  15% {
-    opacity: var(--dust-opacity, 0.35);
-  }
-  85% {
-    opacity: var(--dust-opacity, 0.35);
-  }
-  100% {
-    transform: translate3d(var(--dust-dx, 16px), -90px, 0);
-    opacity: 0;
-  }
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: var(--dust-opacity, 0.3); }
+  85% { opacity: var(--dust-opacity, 0.3); }
+  100% { transform: translate3d(var(--dust-dx, 14px), -90px, 0); opacity: 0; }
 }
 
 @keyframes shimmer-diagonal {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-  }
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
 }
 
 @keyframes sheen-sweep {
-  0% {
-    transform: translateX(-160%) skewX(-22deg);
-  }
-  100% {
-    transform: translateX(260%) skewX(-22deg);
-  }
-}
-
-@keyframes seat-select-pulse {
-  0% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cineva-accent) 60%, transparent);
-  }
-  70% {
-    transform: scale(1.06);
-    box-shadow: 0 0 0 10px transparent;
-  }
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 0 transparent;
-  }
+  0% { transform: translateX(-160%) skewX(-22deg); }
+  100% { transform: translateX(260%) skewX(-22deg); }
 }
 
 .cineva-ambient-blob {
@@ -140,6 +176,8 @@ body {
   filter: blur(120px);
   will-change: transform;
   pointer-events: none;
+  opacity: var(--blob-opacity);
+  transition: background 500ms ease, opacity 500ms ease;
 }
 
 .cineva-blob-1 {
@@ -149,8 +187,7 @@ body {
   height: 46vw;
   min-width: 320px;
   min-height: 320px;
-  background: radial-gradient(circle, var(--cineva-accent) 0%, transparent 70%);
-  opacity: 0.2;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
   animation: ambient-drift-a 48s ease-in-out infinite;
 }
 
@@ -161,8 +198,7 @@ body {
   height: 44vw;
   min-width: 300px;
   min-height: 300px;
-  background: radial-gradient(circle, var(--cineva-secondary) 0%, var(--cineva-accent) 45%, transparent 74%);
-  opacity: 0.22;
+  background: radial-gradient(circle, var(--accent-2) 0%, var(--accent) 48%, transparent 76%);
   animation: ambient-drift-b 56s ease-in-out infinite;
 }
 
@@ -173,8 +209,7 @@ body {
   height: 42vw;
   min-width: 340px;
   min-height: 280px;
-  background: radial-gradient(circle, var(--cineva-accent) 0%, transparent 72%);
-  opacity: 0.16;
+  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
   animation: ambient-drift-c 60s ease-in-out infinite;
 }
 
@@ -182,7 +217,8 @@ body {
   position: absolute;
   inset: -6%;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.048;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
   animation: grain-shift 1.2s steps(6) infinite;
   will-change: transform;
 }
@@ -190,38 +226,54 @@ body {
 .cineva-dust-mote {
   position: absolute;
   border-radius: 9999px;
-  background: var(--foreground);
+  background: var(--text);
   animation: dust-float var(--dust-dur, 18s) linear var(--dust-delay, 0s) infinite;
   will-change: transform, opacity;
 }
 
 /* =========================================================
-   Dark Glass Surfaces, Panels & Inputs
-   Strict blur restraint for fast 60fps clicks & scrolling
+   Theme-Aware Glass Surfaces & Inputs
    ========================================================= */
 .cineva-panel {
   background: linear-gradient(
     180deg,
-    rgba(22, 22, 29, 0.78) 0%,
-    rgba(14, 14, 19, 0.88) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 56px -28px rgba(0, 0, 0, 0.88);
-}
-
-.cineva-glass-blur {
-  background: rgba(22, 22, 29, 0.58);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+    var(--top-highlight) 0%,
+    transparent 24%
+  ),
+    var(--surface-1-glass);
+  border: 1px solid var(--hairline);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 var(--top-highlight),
+    var(--card-shadow);
+  transition: background-color 450ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
-/* Input with center-growing glowing accent underline */
+.cineva-surface {
+  background-color: var(--surface-1);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--card-shadow);
+  transition: background-color 450ms ease, border-color 300ms ease;
+}
+
+.cineva-glass-blur {
+  background-color: var(--surface-1-glass);
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 var(--top-highlight),
+    var(--card-shadow);
+}
+
+/* Always-dark cinema stage (trailer player, hero scrim, ticket backdrop, seat map) */
+.cineva-stage {
+  background: linear-gradient(180deg, var(--stage-bg) 0%, var(--stage-deep) 100%);
+  color: #e9edf2;
+}
+
+/* Inputs with center-growing accent underline */
 .cineva-input-wrap {
   position: relative;
 }
@@ -234,8 +286,8 @@ body {
   bottom: 0;
   height: 2px;
   border-radius: 9999px;
-  background: var(--cineva-accent);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--cineva-accent) 65%, transparent);
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
   transition: left 240ms cubic-bezier(0.22, 1, 0.36, 1),
     right 240ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
@@ -247,24 +299,25 @@ body {
 }
 
 .cineva-input {
-  background-color: rgba(22, 22, 29, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: var(--foreground);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  background-color: var(--surface-2);
+  border: 1px solid var(--hairline);
+  color: var(--text);
+  transition: border-color 150ms ease, background-color 300ms ease, color 300ms ease;
 }
 
 .cineva-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--cineva-accent) 60%, transparent);
-  background-color: #181822;
+  border-color: var(--accent);
 }
 
 .cineva-input::placeholder {
-  color: #77726b;
+  color: var(--text-muted);
+  opacity: 0.78;
 }
 
 /* =========================================================
-   Buttons (Zero-lag micro transitions, 14px radius, sheen)
+   Buttons: Primary solid --accent + Secondary glass
+   14px radius, crisp sheen, zero lag
    ========================================================= */
 .cineva-btn-primary {
   position: relative;
@@ -275,17 +328,16 @@ body {
   gap: 0.5rem;
   border-radius: 14px;
   font-weight: 600;
-  color: #07070a;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cineva-accent) 95%, #ffffff 10%) 0%,
-    color-mix(in srgb, var(--cineva-accent) 82%, #1a1206 18%) 100%
-  );
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 12px 28px -12px color-mix(in srgb, var(--cineva-accent) 65%, transparent);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 24px -10px color-mix(in srgb, var(--accent) 58%, transparent);
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 150ms ease,
+    background-color 350ms ease,
+    color 350ms ease,
     box-shadow 180ms ease;
   will-change: transform;
 }
@@ -295,7 +347,7 @@ body {
   position: absolute;
   inset: 0;
   width: 44%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
   transform: translateX(-160%) skewX(-22deg);
   pointer-events: none;
 }
@@ -303,13 +355,10 @@ body {
 .cineva-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
   filter: brightness(1.06);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 16px 36px -12px color-mix(in srgb, var(--cineva-accent) 80%, transparent);
 }
 
 .cineva-btn-primary:hover:not(:disabled)::after {
-  animation: sheen-sweep 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sheen-sweep 650ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cineva-btn-primary:active:not(:disabled) {
@@ -324,24 +373,49 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(22, 22, 29, 0.62);
-  color: var(--foreground);
+  border: 1px solid var(--hairline);
+  background-color: var(--surface-1-glass);
+  color: var(--text);
   font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 var(--top-highlight);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    background-color 180ms ease,
+    color 300ms ease;
+}
+
+.cineva-btn-glass:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.cineva-btn-glass:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+
+.cineva-btn-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 14px;
+  border: 1px solid rgba(233, 237, 242, 0.22);
+  background-color: rgba(20, 24, 29, 0.52);
+  color: #e9edf2;
+  font-weight: 500;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 150ms ease,
     background-color 150ms ease;
 }
 
-.cineva-btn-glass:hover:not(:disabled) {
+.cineva-btn-stage:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--cineva-accent) 65%, transparent);
-  background: rgba(30, 30, 40, 0.78);
-}
-
-.cineva-btn-glass:active:not(:disabled) {
-  transform: translateY(0) scale(0.985);
+  border-color: var(--accent);
+  background-color: rgba(27, 31, 36, 0.78);
 }
 
 .cineva-btn-imdb {
@@ -350,9 +424,9 @@ body {
   justify-content: center;
   gap: 0.5rem;
   border-radius: 14px;
-  border: 1px solid rgba(232, 184, 109, 0.38);
-  background: rgba(232, 184, 109, 0.1);
-  color: #f5d08a;
+  border: 1px solid rgba(224, 164, 88, 0.42);
+  background: rgba(224, 164, 88, 0.14);
+  color: #e0a458;
   font-weight: 600;
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 150ms ease,
@@ -361,16 +435,16 @@ body {
 
 .cineva-btn-imdb:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: rgba(232, 184, 109, 0.75);
-  background: rgba(232, 184, 109, 0.18);
+  border-color: rgba(224, 164, 88, 0.78);
+  background: rgba(224, 164, 88, 0.22);
 }
 
-/* Surface diagonal shimmer for skeletons */
+/* Shimmer skeletons using theme --surface-1 and --surface-2 */
 .cineva-skeleton {
   position: relative;
   overflow: hidden;
   background-color: var(--surface-1);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hairline);
 }
 
 .cineva-skeleton::after {
@@ -381,47 +455,24 @@ body {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.05) 50%,
+    var(--surface-2) 50%,
     transparent 100%
   );
-  animation: shimmer-diagonal 1.6s ease-in-out infinite;
+  animation: shimmer-diagonal 1.5s ease-in-out infinite;
 }
 
-/* Ticket stub perforated edge helper */
-.ticket-perforation {
-  background-image: radial-gradient(circle at 0 50%, #07070a 8px, transparent 8.5px),
-    radial-gradient(circle at 100% 50%, #07070a 8px, transparent 8.5px);
-}
-
-/* Subtle diagonal hatch for taken seats */
-.seat-taken-hatch {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.04),
-    rgba(255, 255, 255, 0.04) 2px,
-    transparent 2px,
-    transparent 6px
-  );
-}
-
-.seat-selected-pulse {
-  animation: seat-select-pulse 450ms ease-out 1;
-}
-
-/* Hairline accent divider */
 .cineva-divider {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--cineva-accent) 45%, transparent) 30%,
-    color-mix(in srgb, var(--foreground) 30%, transparent) 50%,
-    color-mix(in srgb, var(--cineva-accent) 45%, transparent) 70%,
+    color-mix(in srgb, var(--accent) 40%, transparent) 30%,
+    var(--hairline) 50%,
+    color-mix(in srgb, var(--accent) 40%, transparent) 70%,
     transparent 100%
   );
 }
 
-/* Utility scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -435,17 +486,16 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #07070a;
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--hairline);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--cineva-accent) 55%, transparent);
+  background: var(--accent);
 }
 
-/* Respect prefers-reduced-motion AND in-app toggle */
 @media (prefers-reduced-motion: reduce) {
   .cineva-ambient-blob,
   .cineva-grain-overlay,

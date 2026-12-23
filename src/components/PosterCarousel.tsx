@@ -47,7 +47,6 @@ export function PosterCarousel({
 
   return (
     <section className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6">
-      {/* Section heading with left-to-right accent line */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -56,10 +55,10 @@ export function PosterCarousel({
           transition={{ duration: 0.5, ease: EASE_OUT }}
           className="space-y-2"
         >
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#a39e95]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
             CINEVA Program
           </p>
-          <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-[#f3eee6]">
+          <h2 className="font-serif text-3xl sm:text-5xl font-medium tracking-[-0.02em] text-[var(--text)]">
             In Theaters This Week
           </h2>
           <motion.div
@@ -68,7 +67,7 @@ export function PosterCarousel({
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.12 }}
             className="h-[1.5px] w-20 origin-left"
-            style={{ backgroundColor: "var(--cineva-accent)" }}
+            style={{ backgroundColor: "var(--accent)" }}
           />
         </motion.div>
 
@@ -92,7 +91,6 @@ export function PosterCarousel({
         </div>
       </div>
 
-      {/* Horizontal snap-scroll poster row */}
       <div
         ref={railRef}
         className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 pt-2"
@@ -115,22 +113,21 @@ export function PosterCarousel({
         ))}
       </div>
 
-      <div className="cineva-divider my-14 w-full opacity-60" />
+      <div className="cineva-divider my-14 w-full opacity-70" />
 
-      {/* Explore Full Program */}
       <div className="mb-8 space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-1.5">
-            <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#f3eee6]">
+            <h3 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[var(--text)]">
               Explore Full Program
             </h3>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#a39e95]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {filteredMovies.length} of {movies.length} screenings
             </p>
           </div>
 
           <div className="cineva-input-wrap w-full md:w-72">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#a39e95]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-muted)]" />
             <input
               type="text"
               value={query}
@@ -143,7 +140,7 @@ export function PosterCarousel({
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#a39e95] hover:text-[#f3eee6]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -151,7 +148,6 @@ export function PosterCarousel({
           </div>
         </div>
 
-        {/* Genre filter pills */}
         <div className="flex flex-wrap gap-2">
           {genres.map((genre) => {
             const active = selectedGenre === genre;
@@ -164,8 +160,8 @@ export function PosterCarousel({
                 transition={UI_SPRING}
                 className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors duration-150 ${
                   active
-                    ? "bg-[var(--cineva-accent)] text-[#07070a] font-semibold"
-                    : "border border-white/[0.08] bg-[#16161d]/70 text-[#a39e95] hover:border-white/20 hover:text-[#f3eee6]"
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold"
+                    : "border border-[var(--hairline)] bg-[var(--surface-1-glass)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
                 }`}
               >
                 {genre}
@@ -175,11 +171,10 @@ export function PosterCarousel({
         </div>
       </div>
 
-      {/* Layout-reflowing poster grid */}
       {filteredMovies.length === 0 ? (
         <div className="cineva-panel rounded-2xl p-12 text-center space-y-2">
-          <p className="font-serif text-2xl text-[#f3eee6]">No matching films</p>
-          <p className="text-xs text-[#a39e95]">
+          <p className="font-serif text-2xl text-[var(--text)]">No matching films</p>
+          <p className="text-xs text-[var(--text-muted)]">
             Try clearing your search or selecting a different genre.
           </p>
         </div>

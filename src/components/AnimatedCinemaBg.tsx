@@ -9,10 +9,10 @@ const DUST_PARTICLES = Array.from({ length: 32 }, (_, i) => ({
   left: `${(i * 31) % 100}%`,
   top: `${20 + ((i * 23) % 75)}%`,
   size: i % 5 === 0 ? 2.5 : 1.5,
-  opacity: 0.12 + ((i * 7) % 18) / 100,
+  opacity: 0.1 + ((i * 7) % 16) / 100,
   duration: `${16 + ((i * 5) % 14)}s`,
   delay: `-${(i * 3) % 18}s`,
-  dx: `${((i % 2 === 0 ? 1 : -1) * (8 + ((i * 4) % 24)))}px`,
+  dx: `${(i % 2 === 0 ? 1 : -1) * (8 + ((i * 4) % 24))}px`,
 }));
 
 export function AnimatedCinemaBg() {
@@ -58,19 +58,19 @@ export function AnimatedCinemaBg() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* Layer 0: Ink Base vertical gradient */}
+      {/* Layer 0: Base gradient from --ink to --ink-deep */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 transition-colors duration-500"
         style={{
-          background: "linear-gradient(180deg, #07070a 0%, #09080d 55%, #0b0a10 100%)",
+          background: "linear-gradient(180deg, var(--ink) 0%, var(--ink-deep) 100%)",
         }}
       />
 
-      {/* Layer 1: Ambient drifting blobs in focused poster accent */}
+      {/* Layer 1: Ambient drifting radial blobs in --accent and --accent-2 */}
       <div
         ref={layerRef}
         className="absolute inset-0 transition-transform duration-500 ease-out will-change-transform"
-        style={{ opacity: isPortal ? 0.58 : 1 }}
+        style={{ opacity: isPortal ? 0.65 : 1 }}
       >
         <div className="cineva-ambient-blob cineva-blob-1" />
         <div className="cineva-ambient-blob cineva-blob-2" />
@@ -79,15 +79,15 @@ export function AnimatedCinemaBg() {
 
       {/* Layer 2: Soft top-center projector spotlight */}
       <div
-        className="absolute inset-0 transition-opacity duration-700"
+        className="absolute inset-0 transition-opacity duration-500"
         style={{
           background:
-            "radial-gradient(ellipse 68% 42% at 50% -6%, color-mix(in srgb, var(--cineva-accent) 16%, transparent) 0%, transparent 72%)",
-          opacity: isPortal ? 0.65 : 1,
+            "radial-gradient(ellipse 68% 42% at 50% -6%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 72%)",
+          opacity: isPortal ? 0.6 : 1,
         }}
       />
 
-      {/* Layer 5 (Hero & Seat Map): Subtle drifting dust motes */}
+      {/* Layer 5: Subtle drifting dust motes on hero and seat map */}
       {showDust && (
         <div className="absolute inset-0 hidden sm:block overflow-hidden">
           {DUST_PARTICLES.map((p) => (
@@ -111,15 +111,15 @@ export function AnimatedCinemaBg() {
         </div>
       )}
 
-      {/* Layer 3: Stepped 35mm film grain (desktop only for mobile perf) */}
+      {/* Layer 3: Theme-blended stepped SVG film grain (desktop only) */}
       <div className="cineva-grain-overlay hidden md:block" />
 
-      {/* Layer 4: Edge Vignette */}
+      {/* Layer 4: Theme-aware soft edge vignette */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 transition-all duration-500"
         style={{
           background:
-            "radial-gradient(ellipse 75% 70% at 50% 45%, transparent 38%, rgba(0,0,0,0.58) 100%)",
+            "radial-gradient(ellipse 75% 70% at 50% 45%, transparent 38%, var(--vignette-edge) 100%)",
         }}
       />
     </div>

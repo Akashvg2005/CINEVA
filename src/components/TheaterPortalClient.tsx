@@ -332,8 +332,8 @@ export function TheaterPortalClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-28 text-[#a39e95] gap-2 text-sm">
-        <Loader2 className="h-5 w-5 animate-spin text-[#e8b86d]" />
+      <div className="flex items-center justify-center py-28 text-[var(--text-muted)] gap-2 text-sm">
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--accent)]" />
         Loading theater studio...
       </div>
     );
@@ -341,7 +341,7 @@ export function TheaterPortalClient() {
 
   if (!data) {
     return (
-      <div className="cineva-panel rounded-2xl p-8 text-center text-[#a39e95]">
+      <div className="cineva-panel rounded-2xl p-8 text-center text-[var(--text-muted)]">
         Unable to load theater portal data.
       </div>
     );
@@ -352,60 +352,60 @@ export function TheaterPortalClient() {
       {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="cineva-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
             <span>Theaters</span>
-            <Building2 className="h-4 w-4 text-[#e8b86d]" />
+            <Building2 className="h-4 w-4 text-[var(--accent)]" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+          <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
             {data.cinemas.length}
           </div>
-          <p className="mt-1 text-[11px] text-[#7c776f] truncate">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)] truncate">
             {data.cinemas.map((c) => c.name).join(", ") || "None yet"}
           </p>
         </div>
 
         <div className="cineva-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
             <span>Screens</span>
-            <Monitor className="h-4 w-4 text-[#e8b86d]" />
+            <Monitor className="h-4 w-4 text-[var(--accent)]" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+          <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
             {data.stats.totalScreens}
           </div>
-          <p className="mt-1 text-[11px] text-[#7c776f]">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {data.screens.reduce((s, sc) => s + sc.seatCount, 0)} total seats
           </p>
         </div>
 
         <div className="cineva-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
             <span>Showtimes</span>
-            <Ticket className="h-4 w-4 text-emerald-400" />
+            <Ticket className="h-4 w-4 text-[#6dbe8a]" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+          <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
             {data.stats.totalShows}
           </div>
-          <p className="mt-1 text-[11px] text-[#7c776f]">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {data.movies.length} movies in catalog
           </p>
         </div>
 
         <div className="cineva-panel rounded-2xl p-5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#a39e95]">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
             <span>Revenue</span>
-            <DollarSign className="h-4 w-4 text-[#e8b86d]" />
+            <DollarSign className="h-4 w-4 text-[var(--accent)]" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-semibold text-[#f3eee6]">
+          <div className="mt-2 font-mono text-3xl font-semibold text-[var(--text)]">
             {formatCents(data.stats.totalRevenueCents)}
           </div>
-          <p className="mt-1 text-[11px] text-[#7c776f]">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {data.stats.totalTicketsSold} tickets sold
           </p>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--hairline)] pb-4">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -420,8 +420,8 @@ export function TheaterPortalClient() {
               onClick={() => setTab(id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
                 tab === id
-                  ? "bg-[#e8b86d] text-[#07070a] font-semibold shadow-lg shadow-[#e8b86d]/20"
-                  : "border border-white/[0.08] bg-[#111117] text-[#c2bbb0] hover:bg-white/[0.08] hover:text-[#f3eee6]"
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold shadow-lg shadow-black/10"
+                  : "border border-[var(--hairline)] bg-[var(--surface-1)] text-[var(--text-muted)] hover:bg-white/[0.08] hover:text-[var(--text)]"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -434,8 +434,8 @@ export function TheaterPortalClient() {
           <div
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs ${
               errorMsg
-                ? "border-rose-500/30 bg-rose-500/12 text-rose-200"
-                : "border-emerald-400/25 bg-emerald-500/12 text-emerald-200"
+                ? "border-[#e07a7a]/40 bg-[#e07a7a]/15 text-[#e07a7a]"
+                : "border-[#6dbe8a]/35 bg-[#6dbe8a]/15 text-[#6dbe8a]"
             }`}
           >
             <span>{errorMsg || statusMsg}</span>
@@ -459,7 +459,7 @@ export function TheaterPortalClient() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-2xl text-[#f3eee6]">
+              <h2 className="font-serif text-2xl text-[var(--text)]">
                 Scheduled Screenings ({filteredShows.length})
               </h2>
               {data.cinemas.length > 1 && (
@@ -479,8 +479,8 @@ export function TheaterPortalClient() {
             </div>
 
             {filteredShows.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-white/[0.09] p-10 text-center space-y-2 text-sm text-[#a39e95]">
-                <p className="font-serif text-xl text-[#f3eee6]">No screenings yet</p>
+              <div className="rounded-3xl border border-dashed border-[var(--hairline)] p-10 text-center space-y-2 text-sm text-[var(--text-muted)]">
+                <p className="font-serif text-xl text-[var(--text)]">No screenings yet</p>
                 <p className="text-xs">
                   Use the scheduler on the right or add a movie in the Movies &amp;
                   Marketing tab.
@@ -503,13 +503,13 @@ export function TheaterPortalClient() {
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: sh.accentColor }}
                             />
-                            <h3 className="font-serif text-lg font-semibold text-[#f3eee6]">
+                            <h3 className="font-serif text-lg font-semibold text-[var(--text)]">
                               {sh.movieTitle}
                             </h3>
                           </div>
-                          <p className="text-xs text-[#a39e95]">
+                          <p className="text-xs text-[var(--text-muted)]">
                             {sh.cinemaName} · {sh.screenName} ·{" "}
-                            <span className="font-mono text-[#c2bbb0]">
+                            <span className="font-mono text-[var(--text-muted)]">
                               {sh.soldSeats} sold
                             </span>
                           </p>
@@ -518,7 +518,7 @@ export function TheaterPortalClient() {
                         <div className="flex items-center gap-2">
                           <Link
                             href={`/shows/${sh.id}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/[0.09] bg-[#121218] px-3 py-1 text-xs text-[#d6d0c6] hover:bg-[#e8b86d]/[0.08] transition"
+                            className="inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-3 py-1 text-xs text-[var(--text)] hover:bg-[#e8b86d]/[0.08] transition"
                           >
                             <ExternalLink className="h-3 w-3" /> Seats
                           </Link>
@@ -526,7 +526,7 @@ export function TheaterPortalClient() {
                             type="button"
                             disabled={savingShowId === sh.id}
                             onClick={() => handleSaveShow(sh.id)}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#e8b86d]/40 bg-[#e8b86d]/14 px-3 py-1 text-xs font-medium text-[#f3d398] hover:bg-[#e8b86d]/25 transition disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--accent)] hover:bg-[var(--surface-2)] transition disabled:opacity-50"
                           >
                             {savingShowId === sh.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -540,7 +540,7 @@ export function TheaterPortalClient() {
                             disabled={deletingShowId === sh.id}
                             onClick={() => handleDeleteShow(sh.id)}
                             title="Cancel screening"
-                            className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/12 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-[#e07a7a]/40 bg-[#e07a7a]/15 px-2.5 py-1 text-xs text-[#e07a7a] hover:bg-rose-500/20 transition disabled:opacity-50"
                           >
                             <Trash2 className="h-3 w-3" />
                           </button>
@@ -548,7 +548,7 @@ export function TheaterPortalClient() {
                       </div>
 
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-xs">
-                        <label className="col-span-2 flex flex-col gap-1 font-mono text-[10px] text-[#a39e95]">
+                        <label className="col-span-2 flex flex-col gap-1 font-mono text-[10px] text-[var(--text-muted)]">
                           START TIME
                           <input
                             type="datetime-local"
@@ -562,7 +562,7 @@ export function TheaterPortalClient() {
                             className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[#a39e95]">
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[var(--text-muted)]">
                           FORMAT
                           <input
                             type="text"
@@ -576,7 +576,7 @@ export function TheaterPortalClient() {
                             className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[#a39e95]">
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[var(--text-muted)]">
                           LANG
                           <input
                             type="text"
@@ -590,7 +590,7 @@ export function TheaterPortalClient() {
                             className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[#a39e95]">
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[var(--text-muted)]">
                           STD ($)
                           <input
                             type="number"
@@ -605,7 +605,7 @@ export function TheaterPortalClient() {
                             className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
                           />
                         </label>
-                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[#a39e95]">
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-[var(--text-muted)]">
                           VIP ($)
                           <input
                             type="number"
@@ -632,12 +632,12 @@ export function TheaterPortalClient() {
             onSubmit={handleScheduleShow}
             className="cineva-panel h-fit rounded-3xl p-6 space-y-4"
           >
-            <h3 className="flex items-center gap-2 font-serif text-xl text-[#f3eee6]">
-              <CalendarPlus className="h-4 w-4 text-[#e8b86d]" />
+            <h3 className="flex items-center gap-2 font-serif text-xl text-[var(--text)]">
+              <CalendarPlus className="h-4 w-4 text-[var(--accent)]" />
               Quick Schedule Showtime
             </h3>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Movie
               <select
                 value={movieId}
@@ -652,7 +652,7 @@ export function TheaterPortalClient() {
               </select>
             </label>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Preferred Screen
               <select
                 value={screenId}
@@ -667,7 +667,7 @@ export function TheaterPortalClient() {
               </select>
             </label>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Date &amp; Time
               <input
                 type="datetime-local"
@@ -697,7 +697,7 @@ export function TheaterPortalClient() {
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-[#a39e95]">
+            <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-[var(--text-muted)]">
               <label>
                 STD ($)
                 <input
@@ -736,7 +736,7 @@ export function TheaterPortalClient() {
             <button
               type="submit"
               disabled={schedulingShow || data.screens.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#e8b86d] py-3 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] transition disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] py-3 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 transition disabled:opacity-50"
             >
               {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {schedulingShow ? "Publishing..." : "Publish Showtime"}
@@ -772,7 +772,7 @@ export function TheaterPortalClient() {
           />
 
           <div className="space-y-4">
-            <h3 className="font-serif text-2xl text-[#f3eee6]">
+            <h3 className="font-serif text-2xl text-[var(--text)]">
               Catalog Marketing Status ({data.movies.length})
             </h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -787,22 +787,22 @@ export function TheaterPortalClient() {
                     <img
                       src={m.posterUrl}
                       alt={m.title}
-                      className="h-24 w-16 shrink-0 rounded-xl object-cover bg-[#0e0e13]"
+                      className="h-24 w-16 shrink-0 rounded-xl object-cover bg-[var(--surface-1)]"
                     />
                     <div className="flex flex-1 flex-col justify-between min-w-0">
                       <div>
-                        <h4 className="font-serif text-base font-semibold text-[#f3eee6] truncate">
+                        <h4 className="font-serif text-base font-semibold text-[var(--text)] truncate">
                           {m.title}
                         </h4>
-                        <p className="text-[11px] text-[#a39e95] truncate">
+                        <p className="text-[11px] text-[var(--text-muted)] truncate">
                           {m.director} · {m.rating} · {m.durationMinutes}m
                         </p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
                               hasTrailer
-                                ? "bg-emerald-500/12 text-emerald-300"
-                                : "bg-white/[0.05] text-[#7c776f]"
+                                ? "bg-[#6dbe8a]/15 text-[#6dbe8a]"
+                                : "bg-[var(--surface-2)] text-[var(--text-muted)]"
                             }`}
                           >
                             <Play className="h-2.5 w-2.5" />
@@ -811,8 +811,8 @@ export function TheaterPortalClient() {
                           <span
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
                               imdbHref
-                                ? "bg-[#e8b86d]/12 text-[#e8b86d]"
-                                : "bg-white/[0.05] text-[#7c776f]"
+                                ? "bg-[var(--surface-2)] text-[var(--accent)]"
+                                : "bg-[var(--surface-2)] text-[var(--text-muted)]"
                             }`}
                           >
                             <Star className="h-2.5 w-2.5" />
@@ -825,14 +825,14 @@ export function TheaterPortalClient() {
                         <button
                           type="button"
                           onClick={() => openMarketingEdit(m)}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/[0.09] bg-[#16161d] px-2.5 py-1 text-[10px] font-medium text-[#d6d0c6] hover:bg-[#e8b86d]/14 transition"
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-medium text-[var(--text)] hover:bg-[#e8b86d]/14 transition"
                         >
                           <Link2 className="h-2.5 w-2.5" />
                           Edit Links
                         </button>
                         <Link
                           href={`/movies/${m.slug}`}
-                          className="inline-flex items-center gap-1 text-[10px] text-[#e8b86d] hover:underline"
+                          className="inline-flex items-center gap-1 text-[10px] text-[var(--accent)] hover:underline"
                         >
                           View Page <ExternalLink className="h-2.5 w-2.5" />
                         </Link>
@@ -867,32 +867,32 @@ export function TheaterPortalClient() {
           role="dialog"
           aria-modal="true"
           onClick={() => setEditingMovie(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
         >
           <form
             onSubmit={handleSaveMarketing}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-white/[0.09] bg-[#121218] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-3xl border border-[var(--hairline)] bg-[var(--surface-1)] p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e8b86d]">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
                   Update Marketing Links
                 </p>
-                <h3 className="font-serif text-2xl font-semibold text-[#f3eee6]">
+                <h3 className="font-serif text-2xl font-semibold text-[var(--text)]">
                   {editingMovie.title}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingMovie(null)}
-                className="rounded-full bg-white/[0.07] p-1.5 text-[#c2bbb0] hover:bg-[#e8b86d]/14"
+                className="rounded-full bg-[var(--surface-2)] p-1.5 text-[var(--text-muted)] hover:bg-[#e8b86d]/14"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               Official Trailer URL
               <input
                 type="url"
@@ -903,7 +903,7 @@ export function TheaterPortalClient() {
               />
             </label>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               IMDb URL or ID
               <input
                 type="text"
@@ -914,7 +914,7 @@ export function TheaterPortalClient() {
               />
             </label>
 
-            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#a39e95]">
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
               IMDb Rating (0–10)
               <input
                 type="number"
@@ -931,14 +931,14 @@ export function TheaterPortalClient() {
               <button
                 type="button"
                 onClick={() => setEditingMovie(null)}
-                className="rounded-full border border-white/[0.09] px-4 py-2 text-xs text-[#c2bbb0] hover:bg-white/[0.07]"
+                className="rounded-full border border-[var(--hairline)] px-4 py-2 text-xs text-[var(--text-muted)] hover:bg-[var(--surface-2)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingMarketing}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#e8b86d] px-5 py-2 text-xs font-semibold text-[#07070a] hover:bg-[#f0c780] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:brightness-110 disabled:opacity-50"
               >
                 {savingMarketing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Save Marketing Kit

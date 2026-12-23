@@ -85,12 +85,12 @@ export function MoodRecommendations({
         <div className="space-y-2">
           <p
             className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em]"
-            style={{ color: "var(--cineva-accent)" }}
+            style={{ color: "var(--accent)" }}
           >
             <Sparkles className="h-3.5 w-3.5" />
             Personal Curator
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[#f3eee6]">
+          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-[var(--text)]">
             Curated For Your Mood
           </h2>
           <motion.div
@@ -99,9 +99,9 @@ export function MoodRecommendations({
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.7, ease: EASE_OUT }}
             className="h-[1.5px] w-16 origin-left"
-            style={{ backgroundColor: "var(--cineva-accent)" }}
+            style={{ backgroundColor: "var(--accent)" }}
           />
-          <p className="pt-1 text-xs text-[#a39e95]">
+          <p className="pt-1 text-xs text-[var(--text-muted)]">
             Choose up to 4 moods to tailor the program
             {watchedCount > 0
               ? ` alongside your ${watchedCount} confirmed visit${watchedCount > 1 ? "s" : ""}`
@@ -124,8 +124,8 @@ export function MoodRecommendations({
                 transition={UI_SPRING}
                 className={`rounded-full px-4 py-1.5 text-xs capitalize transition-colors duration-150 ${
                   active
-                    ? "bg-[var(--cineva-accent)] text-[#07070a] font-semibold"
-                    : "border border-white/[0.09] bg-[#16161d]/75 text-[#a39e95] hover:border-white/25 hover:text-[#f3eee6]"
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold"
+                    : "border border-[var(--hairline)] bg-[var(--surface-2)]/70 text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
                 }`}
               >
                 {mood}
@@ -144,13 +144,10 @@ export function MoodRecommendations({
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
             {items.map((item) => (
               <motion.div key={item.movie.id} layout transition={UI_SPRING} className="space-y-1.5">
-                <MovieCard
-                  movie={item.movie}
-                  metaOverride={item.reasons[0]}
-                />
+                <MovieCard movie={item.movie} metaOverride={item.reasons[0]} />
                 <div
                   className="font-mono text-[10px] uppercase tracking-[0.12em] px-0.5"
-                  style={{ color: item.movie.accentColor }}
+                  style={{ color: "var(--accent)" }}
                 >
                   <CountUp value={item.matchPercent} suffix="% match" duration={500} />
                 </div>
