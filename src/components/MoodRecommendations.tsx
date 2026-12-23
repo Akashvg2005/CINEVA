@@ -73,18 +73,18 @@ export function MoodRecommendations({
       aria-label="Personalized mood recommendations"
       className="mx-auto max-w-7xl px-4 pb-20 sm:px-6"
     >
-      <div className="cineva-panel rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="cineva-panel rounded-[2rem] p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.26em] text-amber-300">
+            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.26em] text-sky-700">
               <Sparkles className="h-3.5 w-3.5" />
               Personal Curator
             </p>
-            <h2 className="mt-1 font-serif text-3xl font-semibold text-white">
+            <h2 className="mt-1 font-serif text-3xl font-semibold text-slate-900">
               Curated For Your Mood
             </h2>
-            <p className="mt-1 text-xs text-zinc-400">
-              Pick up to 4 moods to discover films matching tonight&apos;s vibe
+            <p className="mt-1 text-xs text-slate-500">
+              Select up to 4 moods to discover films matching tonight&apos;s tone
               {watchedCount > 0
                 ? ` (plus your ${watchedCount} past visit${watchedCount > 1 ? "s" : ""})`
                 : ""}
@@ -102,10 +102,10 @@ export function MoodRecommendations({
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleMood(mood)}
-                className={`cineva-jelly rounded-full px-4 py-1.5 text-xs capitalize backdrop-blur-xl ${
+                className={`cineva-glass-interactive rounded-full border px-4 py-1.5 text-xs font-medium capitalize backdrop-blur-md ${
                   active
-                    ? "border border-amber-300/65 bg-amber-400/28 text-amber-50 font-semibold shadow-[0_0_22px_-6px_rgba(245,158,11,0.65),inset_0_1px_0_rgba(255,255,255,0.4)]"
-                    : "border border-white/14 bg-white/[0.05] text-zinc-300 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
+                    ? "border-sky-600/60 bg-sky-600 text-white shadow-[0_6px_16px_-8px_rgba(2,132,199,0.5)]"
+                    : "border-slate-900/[0.09] bg-white/75 text-slate-600 hover:border-sky-400/40 hover:bg-white hover:text-slate-900"
                 }`}
               >
                 {mood}
@@ -119,27 +119,24 @@ export function MoodRecommendations({
             <Link
               key={item.movie.id}
               href={`/movies/${item.movie.slug}`}
-              className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-black/35 p-2.5 transition hover:border-white/25 hover:-translate-y-0.5"
+              className="cineva-glass-interactive group overflow-hidden rounded-2xl border border-white/90 bg-white/75 p-2.5 shadow-[0_10px_28px_-16px_rgba(15,23,42,0.18),0_0_0_1px_rgba(15,23,42,0.05)]"
             >
-              <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-zinc-950">
+              <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-slate-900">
                 <img
                   src={item.movie.posterUrl}
                   alt={item.movie.title}
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
-                <span
-                  className="absolute top-2 right-2 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold text-black shadow"
-                  style={{ backgroundColor: item.movie.accentColor }}
-                >
+                <span className="absolute top-2 right-2 rounded-full bg-white/92 px-2 py-0.5 font-mono text-[10px] font-bold text-sky-700 shadow-sm">
                   {item.matchPercent}%
                 </span>
               </div>
               <div className="mt-2.5 px-1 space-y-0.5">
-                <h3 className="font-serif text-base font-semibold text-white truncate">
+                <h3 className="font-serif text-base font-semibold text-slate-900 truncate group-hover:text-sky-700 transition">
                   {item.movie.title}
                 </h3>
-                <p className="text-[11px] text-zinc-400 line-clamp-2">
+                <p className="text-[11px] text-slate-500 line-clamp-2">
                   {item.reasons[0]}
                 </p>
               </div>

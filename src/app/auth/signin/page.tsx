@@ -22,7 +22,6 @@ export default function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Theater Owner registration fields
   const [theaterName, setTheaterName] = useState("");
   const [theaterCity, setTheaterCity] = useState("");
   const [theaterAddress, setTheaterAddress] = useState("");
@@ -101,65 +100,58 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden px-4 pt-28 pb-20 sm:px-6">
-      {/* Ambient backdrop lights */}
-      <div className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute left-1/4 top-16 h-96 w-96 rounded-full bg-amber-500/10 blur-[140px]" />
-        <div className="absolute right-1/4 bottom-20 h-96 w-96 rounded-full bg-sky-500/10 blur-[140px]" />
-      </div>
-
-      <div className="mx-auto grid max-w-5xl grid-cols-1 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0b12]/90 shadow-2xl backdrop-blur-2xl lg:grid-cols-[1.05fr_1fr]">
-        {/* Left Editorial Panel */}
-        <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-gradient-to-br from-[#17110b] via-[#0d0d16] to-[#08131d] p-10 lg:flex">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-amber-300">
+    <div className="min-h-screen px-4 pt-28 pb-20 sm:px-6">
+      <div className="cineva-panel mx-auto grid max-w-5xl grid-cols-1 overflow-hidden rounded-[2rem] lg:grid-cols-[1.05fr_1fr]">
+        {/* Left Glacial Editorial Panel */}
+        <div className="hidden flex-col justify-between border-r border-slate-900/[0.06] bg-gradient-to-br from-sky-100/80 via-white/75 to-cyan-50/75 p-10 lg:flex">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-sky-700">
               <Clapperboard className="h-3.5 w-3.5" />
               CINEVA Access
             </div>
-            <h2 className="font-serif text-5xl font-semibold leading-[1.05] text-white">
-              Cinema curated for the{" "}
-              <span className="italic text-amber-300">big screen.</span>
+            <h2 className="font-serif text-5xl font-semibold leading-[1.05] text-slate-900">
+              Cinema, designed with{" "}
+              <span className="italic text-sky-700">clarity.</span>
             </h2>
-            <p className="max-w-sm text-sm leading-relaxed text-zinc-400">
-              Sign in to manage reservations, access your QR passes, or launch
-              and schedule screenings across your theaters and auditoriums.
+            <p className="max-w-sm text-sm leading-relaxed text-slate-600">
+              Manage your reservations, access digital QR passes, or launch and
+              schedule screenings across your theaters and auditoriums.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 pt-10">
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-              <Film className="h-4 w-4 text-amber-300 mb-2" />
-              <div className="font-mono text-lg font-semibold text-white">4K</div>
-              <div className="text-[11px] text-zinc-500">Laser & 35mm</div>
+            <div className="rounded-2xl border border-white/90 bg-white/75 p-4 shadow-sm">
+              <Film className="h-4 w-4 text-sky-600 mb-2" />
+              <div className="font-mono text-lg font-semibold text-slate-900">4K</div>
+              <div className="text-[11px] text-slate-500">Laser &amp; 35mm</div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-              <Building2 className="h-4 w-4 text-sky-300 mb-2" />
-              <div className="font-mono text-lg font-semibold text-white">Multi</div>
-              <div className="text-[11px] text-zinc-500">Theater Ops</div>
+            <div className="rounded-2xl border border-white/90 bg-white/75 p-4 shadow-sm">
+              <Building2 className="h-4 w-4 text-sky-600 mb-2" />
+              <div className="font-mono text-lg font-semibold text-slate-900">Multi</div>
+              <div className="text-[11px] text-slate-500">Theater Ops</div>
             </div>
-            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4">
-              <Sparkles className="h-4 w-4 text-emerald-300 mb-2" />
-              <div className="font-mono text-lg font-semibold text-white">3D</div>
-              <div className="text-[11px] text-zinc-500">Seat Preview</div>
+            <div className="rounded-2xl border border-white/90 bg-white/75 p-4 shadow-sm">
+              <Sparkles className="h-4 w-4 text-sky-600 mb-2" />
+              <div className="font-mono text-lg font-semibold text-slate-900">3D</div>
+              <div className="text-[11px] text-slate-500">Seat Preview</div>
             </div>
           </div>
         </div>
 
-        {/* Right Auth Form */}
-        <div className="p-7 sm:p-10 space-y-6">
-          <div className="space-y-1.5">
-            <h1 className="font-serif text-3xl font-semibold text-white sm:text-4xl">
+        {/* Right Form */}
+        <div className="bg-white/60 p-7 sm:p-10 space-y-6">
+          <div className="space-y-1">
+            <h1 className="font-serif text-3xl font-semibold text-slate-900 sm:text-4xl">
               {mode === "signin" ? "Welcome Back" : "Create Account"}
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-500">
               {mode === "signin"
-                ? "Choose a quick demo account or enter your credentials."
+                ? "Sign in with a demo account or enter your credentials."
                 : "Join as a moviegoer or register your cinema."}
             </p>
           </div>
 
-          {/* Mode Toggle */}
-          <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 text-xs">
+          <div className="grid grid-cols-2 rounded-xl border border-slate-900/[0.08] bg-sky-50/70 p-1 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -168,8 +160,8 @@ export default function SignInPage() {
               }}
               className={`rounded-lg py-2 font-medium transition ${
                 mode === "signin"
-                  ? "bg-white text-black font-semibold"
-                  : "text-zinc-400 hover:text-white"
+                  ? "bg-white text-slate-900 font-semibold shadow-sm"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Sign In
@@ -182,43 +174,42 @@ export default function SignInPage() {
               }}
               className={`rounded-lg py-2 font-medium transition ${
                 mode === "register"
-                  ? "bg-white text-black font-semibold"
-                  : "text-zinc-400 hover:text-white"
+                  ? "bg-white text-slate-900 font-semibold shadow-sm"
+                  : "text-slate-500 hover:text-slate-900"
               }`}
             >
               Register
             </button>
           </div>
 
-          {/* Quick Demo Accounts */}
           {mode === "signin" && (
             <div className="space-y-2">
-              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
                 Quick Demo Fill
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => fillDemo("demo@cineva.film", "cineva123")}
-                  className="flex items-center justify-center gap-1 rounded-xl border border-amber-400/25 bg-amber-400/[0.08] px-2.5 py-2 text-[11px] font-medium text-amber-200 hover:bg-amber-400/15 transition"
+                  className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <Sparkles className="h-3 w-3" />
+                  <Sparkles className="h-3 w-3 text-sky-600" />
                   Member
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo("owner@cineva.film", "owner123")}
-                  className="flex items-center justify-center gap-1 rounded-xl border border-sky-400/25 bg-sky-400/[0.08] px-2.5 py-2 text-[11px] font-medium text-sky-200 hover:bg-sky-400/15 transition"
+                  className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <Building2 className="h-3 w-3" />
+                  <Building2 className="h-3 w-3 text-sky-600" />
                   Owner
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo("admin@cineva.film", "admin123")}
-                  className="flex items-center justify-center gap-1 rounded-xl border border-white/15 bg-white/[0.05] px-2.5 py-2 text-[11px] font-medium text-zinc-200 hover:bg-white/10 transition"
+                  className="cineva-btn-glass py-2 text-[11px]"
                 >
-                  <ShieldCheck className="h-3 w-3" />
+                  <ShieldCheck className="h-3 w-3 text-sky-600" />
                   Admin
                 </button>
               </div>
@@ -226,7 +217,7 @@ export default function SignInPage() {
           )}
 
           {error && (
-            <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
               {error}
             </div>
           )}
@@ -240,8 +231,8 @@ export default function SignInPage() {
                     onClick={() => setAccountType("USER")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs transition ${
                       accountType === "USER"
-                        ? "border-amber-400/70 bg-amber-400/12 text-amber-200 font-semibold"
-                        : "border-white/10 bg-black/30 text-zinc-400 hover:text-white"
+                        ? "border-sky-500 bg-sky-50 text-sky-800 font-semibold"
+                        : "border-slate-200 bg-white/70 text-slate-600"
                     }`}
                   >
                     <User className="h-3.5 w-3.5" />
@@ -252,8 +243,8 @@ export default function SignInPage() {
                     onClick={() => setAccountType("THEATER_OWNER")}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-xs transition ${
                       accountType === "THEATER_OWNER"
-                        ? "border-sky-400/70 bg-sky-400/12 text-sky-200 font-semibold"
-                        : "border-white/10 bg-black/30 text-zinc-400 hover:text-white"
+                        ? "border-sky-500 bg-sky-50 text-sky-800 font-semibold"
+                        : "border-slate-200 bg-white/70 text-slate-600"
                     }`}
                   >
                     <Building2 className="h-3.5 w-3.5" />
@@ -262,7 +253,7 @@ export default function SignInPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                  <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
                     Full Name
                   </label>
                   <input
@@ -276,14 +267,14 @@ export default function SignInPage() {
                 </div>
 
                 {accountType === "THEATER_OWNER" && (
-                  <div className="space-y-2.5 rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] p-3.5">
-                    <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-sky-300">
+                  <div className="space-y-2.5 rounded-2xl border border-sky-200 bg-sky-50/60 p-3.5">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-sky-700">
                       First Cinema Setup
                     </div>
                     <input
                       type="text"
                       required
-                      placeholder="Theater Name (e.g. Grand Metro Cinema)"
+                      placeholder="Theater Name"
                       value={theaterName}
                       onChange={(e) => setTheaterName(e.target.value)}
                       className="cineva-input w-full rounded-xl px-3 py-2 text-xs"
@@ -311,7 +302,7 @@ export default function SignInPage() {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+              <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
                 Email Address
               </label>
               <input
@@ -325,7 +316,7 @@ export default function SignInPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+              <label className="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500">
                 Password
               </label>
               <input
@@ -341,7 +332,7 @@ export default function SignInPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 py-3 text-sm font-semibold text-black shadow-lg shadow-amber-500/20 hover:bg-amber-300 transition disabled:opacity-50"
+              className="cineva-btn-primary w-full py-3 text-sm disabled:opacity-50"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {mode === "signin" ? "Sign In" : "Create Account"}

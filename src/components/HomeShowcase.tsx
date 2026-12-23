@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { HeroTrailer, type MovieDTO } from "./HeroTrailer";
 import { PosterCarousel } from "./PosterCarousel";
 import {
@@ -25,23 +25,11 @@ export function HomeShowcase({
 
   const ambientMovie = hoveredMovie ?? featuredMovies[heroIndex] ?? movies[0];
 
-  useEffect(() => {
-    if (!ambientMovie) return;
-    document.documentElement.style.setProperty(
-      "--cineva-accent",
-      ambientMovie.accentColor
-    );
-    document.documentElement.style.setProperty(
-      "--cineva-secondary",
-      ambientMovie.secondaryColor
-    );
-  }, [ambientMovie]);
-
   if (movies.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-6 pt-36 pb-24 text-center space-y-4">
-        <h1 className="font-serif text-4xl text-white">Now Playing Soon</h1>
-        <p className="text-zinc-400">
+        <h1 className="font-serif text-4xl text-slate-900">Now Playing Soon</h1>
+        <p className="text-slate-600">
           Upcoming screenings are being scheduled. Please check back shortly.
         </p>
       </div>
@@ -49,14 +37,7 @@ export function HomeShowcase({
   }
 
   return (
-    <div
-      className="relative transition-colors duration-700"
-      style={{
-        backgroundImage: ambientMovie
-          ? `radial-gradient(ellipse 80% 42% at 50% 0%, ${ambientMovie.secondaryColor}33, transparent 70%)`
-          : undefined,
-      }}
-    >
+    <div className="relative">
       <HeroTrailer
         movies={featuredMovies}
         activeIndex={heroIndex}

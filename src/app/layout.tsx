@@ -7,7 +7,7 @@ import { LazyBookingAssistant } from "@/components/LazyBookingAssistant";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CINEVA — Luxury Cinema & Digital Box Office",
+  title: "CINEVA — Modern Cinema & Box Office",
   description:
     "Curated theatrical screenings, official trailers, IMDb insights, and interactive 3D auditorium seat booking.",
 };
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark h-full antialiased" suppressHydrationWarning>
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -31,11 +31,11 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full bg-[#07070a] text-[#f5f4f0] flex flex-col selection:bg-amber-400/30 selection:text-white">
+      <body className="min-h-full bg-[#f4f8fc] text-slate-900 flex flex-col selection:bg-sky-200 selection:text-slate-900">
         <Providers>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-black"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-sky-600 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
           >
             Skip to main content
           </a>
@@ -45,35 +45,35 @@ export default function RootLayout({
             {children}
           </main>
           <LazyBookingAssistant />
-          <footer className="no-print border-t border-white/[0.08] bg-[#050508] px-6 py-12 text-xs text-zinc-500">
-            <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-2">
+          <footer className="no-print border-t border-slate-900/[0.08] bg-white/60 backdrop-blur-xl px-6 py-10 text-xs text-slate-500">
+            <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="space-y-1.5">
                 <div className="flex items-center gap-3">
-                  <span className="font-serif text-xl font-semibold tracking-[0.28em] text-[#f5f4f0]">
+                  <span className="font-serif text-xl font-bold tracking-[0.24em] text-slate-900">
                     CINEVA
                   </span>
-                  <span className="h-3 w-px bg-white/15" />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-300/80">
-                    Theatrical House
+                  <span className="h-3 w-px bg-slate-300" />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-sky-700">
+                    Cinema House
                   </span>
                 </div>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-slate-500">
                   4K Laser Projection • Dolby Atmos • 35mm Archival Screenings
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-400">
-                <Link href="/" className="hover:text-white transition">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
+                <Link href="/" className="hover:text-sky-700 transition">
                   Now Showing
                 </Link>
-                <Link href="/tickets" className="hover:text-white transition">
+                <Link href="/tickets" className="hover:text-sky-700 transition">
                   My Tickets
                 </Link>
-                <Link href="/theater" className="hover:text-white transition">
-                  Theater Partner Portal
+                <Link href="/theater" className="hover:text-sky-700 transition">
+                  Theater Portal
                 </Link>
-                <Link href="/admin" className="hover:text-white transition">
-                  Studio Console
+                <Link href="/admin" className="hover:text-sky-700 transition">
+                  Admin Console
                 </Link>
               </div>
             </div>

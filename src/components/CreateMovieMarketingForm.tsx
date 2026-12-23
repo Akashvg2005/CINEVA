@@ -186,8 +186,8 @@ export function CreateMovieMarketingForm({
 
   const primaryBtnClass =
     accent === "amber"
-      ? "bg-amber-400 text-black hover:bg-amber-300 shadow-amber-500/20"
-      : "bg-sky-400 text-black hover:bg-sky-300 shadow-sky-500/20";
+      ? "bg-sky-600 text-white hover:bg-sky-500 shadow-sky-500/25"
+      : "bg-sky-600 text-white hover:bg-sky-500 shadow-sky-500/20";
 
   return (
     <form
@@ -196,33 +196,33 @@ export function CreateMovieMarketingForm({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-amber-300">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-sky-700">
             <Film className="h-3.5 w-3.5" />
             Add Movie & Marketing Kit
           </div>
-          <h3 className="mt-1 font-serif text-2xl font-semibold text-white">
+          <h3 className="mt-1 font-serif text-2xl font-semibold text-slate-900">
             Publish a Film to Preferred Screens
           </h3>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className="mt-0.5 text-xs text-slate-500">
             Attach an official Trailer link and IMDb page so moviegoers discover
             and trust the screening immediately.
           </p>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-black/40 px-3 py-1.5 text-xs text-zinc-300">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-900/[0.08] bg-sky-50/70 px-3 py-1.5 text-xs text-slate-600">
           <input
             type="checkbox"
             checked={featured}
             onChange={(e) => setFeatured(e.target.checked)}
-            className="accent-amber-400"
+            className="accent-sky-600"
           />
-          <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+          <Sparkles className="h-3.5 w-3.5 text-sky-700" />
           Spotlight on Hero
         </label>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
           {error}
         </div>
       )}
@@ -230,7 +230,7 @@ export function CreateMovieMarketingForm({
       {/* Core Film Info */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Movie Title *
           </label>
           <input
@@ -244,7 +244,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Director *
           </label>
           <input
@@ -258,7 +258,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Marketing Tagline *
           </label>
           <input
@@ -272,7 +272,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Synopsis *
           </label>
           <textarea
@@ -286,7 +286,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Cast (comma-separated)
           </label>
           <input
@@ -298,7 +298,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="space-y-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-400">
+          <label className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
             Genres (comma-separated)
           </label>
           <input
@@ -310,7 +310,7 @@ export function CreateMovieMarketingForm({
         </div>
 
         <div className="grid grid-cols-3 gap-2.5 md:col-span-2 sm:grid-cols-5">
-          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Runtime (m)
             <input
               type="number"
@@ -321,7 +321,7 @@ export function CreateMovieMarketingForm({
               className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
             />
           </label>
-          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Rating
             <input
               type="text"
@@ -330,7 +330,7 @@ export function CreateMovieMarketingForm({
               className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
             />
           </label>
-          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Release Date
             <input
               type="date"
@@ -339,7 +339,7 @@ export function CreateMovieMarketingForm({
               className="cineva-input mt-1 w-full rounded-xl px-2.5 py-2 text-xs"
             />
           </label>
-          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Moods
             <input
               type="text"
@@ -348,34 +348,34 @@ export function CreateMovieMarketingForm({
               className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
             />
           </label>
-          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+          <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
             Theme Color
             <input
               type="color"
               value={accentColor}
               onChange={(e) => setAccentColor(e.target.value)}
-              className="mt-1 h-[34px] w-full cursor-pointer rounded-xl border border-white/15 bg-black/60 p-1"
+              className="mt-1 h-[34px] w-full cursor-pointer rounded-xl border border-slate-200 bg-white/80 p-1"
             />
           </label>
         </div>
       </div>
 
       {/* Marketing & Discovery Links (Trailer + IMDb + Artwork) */}
-      <div className="rounded-2xl border border-[#f5c518]/20 bg-[#f5c518]/[0.03] p-5 space-y-4">
+      <div className="rounded-2xl border border-sky-200 bg-sky-50/55 p-5 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#f5c518]">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-amber-700">
             <Link2 className="h-3.5 w-3.5" />
             Marketing Links · Trailer &amp; IMDb
           </div>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-[11px] text-slate-500">
             YouTube, Vimeo, direct MP4, or IMDb ID / URL supported
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300">
-              <Play className="h-3 w-3 text-amber-300" />
+            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
+              <Play className="h-3 w-3 text-sky-700" />
               Official Trailer URL
             </label>
             <input
@@ -388,23 +388,23 @@ export function CreateMovieMarketingForm({
             {trailerUrl.trim() && (
               <div className="flex items-center gap-2 text-[11px]">
                 {trailerPreview.kind !== "none" ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                  <span className="inline-flex items-center gap-1 text-emerald-700">
                     <CheckCircle2 className="h-3 w-3" />
                     Detected {trailerPreview.kind.toUpperCase()} trailer
                   </span>
                 ) : (
-                  <span className="text-rose-300">Invalid trailer link</span>
+                  <span className="text-rose-700">Invalid trailer link</span>
                 )}
               </div>
             )}
             {trailerPreview.thumbnailUrl && (
-              <div className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 bg-black/50 p-2">
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-900/[0.08] bg-white/75 p-2">
                 <img
                   src={trailerPreview.thumbnailUrl}
                   alt="Trailer thumbnail preview"
                   className="h-12 w-20 rounded-lg object-cover"
                 />
-                <span className="text-[11px] text-zinc-300">
+                <span className="text-[11px] text-slate-600">
                   Live YouTube trailer preview ready for guests.
                 </span>
               </div>
@@ -412,8 +412,8 @@ export function CreateMovieMarketingForm({
           </div>
 
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300">
-              <Star className="h-3 w-3 text-[#f5c518]" />
+            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
+              <Star className="h-3 w-3 text-amber-700" />
               IMDb Link or ID + Rating
             </label>
             <div className="grid grid-cols-[1fr_92px] gap-2">
@@ -432,7 +432,7 @@ export function CreateMovieMarketingForm({
                 value={imdbScore}
                 onChange={(e) => setImdbScore(Number(e.target.value))}
                 title="IMDb Rating (0-10)"
-                className="cineva-input rounded-xl px-2.5 py-2.5 text-xs font-mono text-[#f5c518]"
+                className="cineva-input rounded-xl px-2.5 py-2.5 text-xs font-mono text-amber-700"
               />
             </div>
             {imdbInput.trim() && (
@@ -442,14 +442,14 @@ export function CreateMovieMarketingForm({
                     href={imdbPreview.imdbUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#f5c518] hover:underline"
+                    className="inline-flex items-center gap-1 text-amber-700 hover:underline"
                   >
                     <CheckCircle2 className="h-3 w-3" />
                     {imdbPreview.imdbUrl}
                     <ExternalLink className="h-2.5 w-2.5" />
                   </a>
                 ) : (
-                  <span className="text-rose-300">
+                  <span className="text-rose-700">
                     Use an imdb.com URL or ID like tt15239678
                   </span>
                 )}
@@ -458,7 +458,7 @@ export function CreateMovieMarketingForm({
           </div>
 
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
               <ImageIcon className="h-3 w-3" />
               Poster Image URL (optional)
             </label>
@@ -472,7 +472,7 @@ export function CreateMovieMarketingForm({
           </div>
 
           <div className="space-y-1.5">
-            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+            <label className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
               <ImageIcon className="h-3 w-3" />
               Backdrop Banner URL (optional)
             </label>
@@ -489,19 +489,19 @@ export function CreateMovieMarketingForm({
 
       {/* Preferred Screens Assignment (Theater Owner Flow) */}
       {endpoint === "/api/theater/movies" && (
-        <div className="rounded-2xl border border-sky-400/20 bg-sky-400/[0.04] p-5 space-y-4">
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-sky-300">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-sky-700">
               <Monitor className="h-3.5 w-3.5" />
               Assign to Preferred Screens (Optional)
             </div>
-            <span className="font-mono text-[11px] text-zinc-400">
+            <span className="font-mono text-[11px] text-slate-500">
               {selectedScreenIds.length} selected
             </span>
           </div>
 
           {screens.length === 0 ? (
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-500">
               No auditorium screens yet. Create a theater or screen in the
               Theaters &amp; Screens tab first.
             </p>
@@ -514,8 +514,8 @@ export function CreateMovieMarketingForm({
                     key={sc.id}
                     className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition ${
                       checked
-                        ? "border-sky-400/60 bg-sky-400/15 text-white"
-                        : "border-white/10 bg-black/35 text-zinc-300 hover:border-white/25"
+                        ? "border-sky-500 bg-sky-100 text-slate-900"
+                        : "border-slate-900/[0.08] bg-sky-50/60 text-slate-600 hover:border-slate-300"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -523,16 +523,16 @@ export function CreateMovieMarketingForm({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleScreen(sc.id)}
-                        className="accent-sky-400 shrink-0"
+                        className="accent-sky-600 shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="font-medium truncate">{sc.name}</div>
-                        <div className="text-[10px] text-zinc-400 truncate">
+                        <div className="text-[10px] text-slate-500 truncate">
                           {sc.cinemaName} · {sc.format}
                         </div>
                       </div>
                     </div>
-                    <span className="font-mono text-[10px] text-zinc-400 shrink-0">
+                    <span className="font-mono text-[10px] text-slate-500 shrink-0">
                       {sc.seatCount} seats
                     </span>
                   </label>
@@ -543,7 +543,7 @@ export function CreateMovieMarketingForm({
 
           {selectedScreenIds.length > 0 && (
             <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-6">
-              <label className="col-span-2 space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              <label className="col-span-2 space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 Opening Showtime
                 <input
                   type="datetime-local"
@@ -552,7 +552,7 @@ export function CreateMovieMarketingForm({
                   className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
                 />
               </label>
-              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 Format
                 <input
                   type="text"
@@ -561,7 +561,7 @@ export function CreateMovieMarketingForm({
                   className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
                 />
               </label>
-              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 Language
                 <input
                   type="text"
@@ -570,7 +570,7 @@ export function CreateMovieMarketingForm({
                   className="cineva-input mt-1 w-full rounded-xl px-3 py-2 text-xs"
                 />
               </label>
-              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 STD ($)
                 <input
                   type="number"
@@ -580,7 +580,7 @@ export function CreateMovieMarketingForm({
                   className="cineva-input mt-1 w-full rounded-xl px-2.5 py-2 text-xs"
                 />
               </label>
-              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+              <label className="space-y-1 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
                 PREM / VIP ($)
                 <div className="mt-1 grid grid-cols-2 gap-1">
                   <input
