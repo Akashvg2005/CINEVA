@@ -334,10 +334,10 @@ export function HeroTrailer({
                     type="button"
                     onClick={() => onSelectIndex(idx)}
                     aria-label={`Spotlight ${m.title}`}
-                    className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition ${
+                    className={`cineva-jelly flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs backdrop-blur-xl ${
                       active
-                        ? "border-white/30 bg-white/12 text-white font-medium"
-                        : "border-white/[0.07] bg-black/35 text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                        ? "border-white/40 bg-white/20 text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+                        : "border-white/12 bg-white/[0.04] text-zinc-300 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
                     }`}
                   >
                     <span

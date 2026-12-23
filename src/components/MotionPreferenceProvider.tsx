@@ -39,6 +39,10 @@ export function MotionPreferenceProvider({ children }: { children: ReactNode }) 
     return () => clearTimeout(id);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.reducedMotion = String(reducedMotion);
+  }, [reducedMotion]);
+
   const toggleReducedMotion = () => {
     setReducedMotion((prev) => {
       const next = !prev;

@@ -35,32 +35,32 @@ export function Navbar() {
     tone: "default" | "sky" | "amber" = "default"
   ) => {
     const base =
-      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-200";
+      "cineva-jelly inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide backdrop-blur-xl";
     if (tone === "sky") {
       return `${base} ${
         active
-          ? "bg-sky-400 text-black shadow-[0_0_24px_-4px_rgba(56,189,248,0.75)]"
-          : "border border-sky-400/25 bg-sky-400/10 text-sky-200 hover:bg-sky-400/20"
+          ? "border border-sky-300/60 bg-sky-400/30 text-sky-50 shadow-[0_0_26px_-4px_rgba(56,189,248,0.65),inset_0_1px_0_rgba(255,255,255,0.35)]"
+          : "border border-sky-400/25 bg-sky-400/10 text-sky-200 hover:bg-sky-400/20 hover:border-sky-300/45"
       }`;
     }
     if (tone === "amber") {
       return `${base} ${
         active
-          ? "bg-amber-400 text-black shadow-[0_0_24px_-4px_rgba(251,191,36,0.75)]"
-          : "border border-amber-400/25 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20"
+          ? "border border-amber-300/60 bg-amber-400/30 text-amber-50 shadow-[0_0_26px_-4px_rgba(251,191,36,0.65),inset_0_1px_0_rgba(255,255,255,0.35)]"
+          : "border border-amber-400/25 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20 hover:border-amber-300/45"
       }`;
     }
     return `${base} ${
       active
-        ? "bg-white text-black shadow-[0_0_24px_-6px_rgba(255,255,255,0.65)]"
-        : "text-zinc-200 hover:bg-white/10 hover:text-white"
+        ? "border border-white/40 bg-white/22 text-white shadow-[0_0_24px_-6px_rgba(255,255,255,0.45),inset_0_1px_0_rgba(255,255,255,0.4)]"
+        : "border border-transparent text-zinc-200 hover:border-white/20 hover:bg-white/10 hover:text-white"
     }`;
   };
 
   return (
     <header className="no-print fixed top-0 inset-x-0 z-40">
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6">
-        <div className="flex h-16 items-center justify-between rounded-2xl border border-white/15 bg-[#090912]/72 px-4 sm:px-5 backdrop-blur-2xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.12)]">
+        <div className="flex h-16 items-center justify-between rounded-2xl border border-white/18 bg-white/[0.06] px-4 sm:px-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_18px_50px_-18px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.22)]">
           {/* Brand Logo */}
           <Link
             href="/"
@@ -83,7 +83,7 @@ export function Navbar() {
           {/* Desktop Center Nav Pills */}
           <nav
             aria-label="Main navigation"
-            className="hidden md:flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 p-1.5 backdrop-blur-xl"
+            className="hidden md:flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] p-1.5 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]"
           >
             <Link href="/" className={navLinkClass(pathname === "/")}>
               <Sparkles className="h-3.5 w-3.5" />

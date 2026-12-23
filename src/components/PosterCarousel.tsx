@@ -76,7 +76,7 @@ export function PosterCarousel({
             type="button"
             onClick={() => scrollByCards(-1)}
             aria-label="Scroll carousel left"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-zinc-200 hover:bg-white/12 transition"
+            className="cineva-btn-glass h-10 w-10 p-0"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -84,7 +84,7 @@ export function PosterCarousel({
             type="button"
             onClick={() => scrollByCards(1)}
             aria-label="Scroll carousel right"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-zinc-200 hover:bg-white/12 transition"
+            className="cineva-btn-glass h-10 w-10 p-0"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -202,10 +202,10 @@ export function PosterCarousel({
               key={genre}
               type="button"
               onClick={() => setSelectedGenre(genre)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`cineva-jelly rounded-full px-4 py-1.5 text-xs font-medium backdrop-blur-xl ${
                 selectedGenre === genre
-                  ? "bg-white text-black"
-                  : "border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/25 hover:text-white"
+                  ? "border border-white/50 bg-white/24 text-white shadow-[0_0_20px_-6px_rgba(255,255,255,0.45),inset_0_1px_0_rgba(255,255,255,0.45)]"
+                  : "border border-white/14 bg-white/[0.05] text-zinc-300 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
               }`}
             >
               {genre}

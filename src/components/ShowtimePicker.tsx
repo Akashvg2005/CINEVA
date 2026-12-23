@@ -267,7 +267,9 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
                   <Link
                     key={show.id}
                     href={`/shows/${show.id}`}
-                    className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-black/45 p-4 transition hover:border-white/30 hover:bg-white/[0.06] hover:-translate-y-0.5"
+                    className={`cineva-jelly group flex flex-col justify-between rounded-2xl border p-4 backdrop-blur-xl ${
+                      "border-white/14 bg-white/[0.05] hover:border-white/35 hover:bg-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+                    }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-mono text-xl font-semibold text-white">

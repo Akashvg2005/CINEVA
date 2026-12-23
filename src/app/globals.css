@@ -79,10 +79,50 @@ body {
 
 @keyframes cineva-sheen {
   0% {
-    transform: translateX(-140%) skewX(-20deg);
+    transform: translateX(-160%) skewX(-22deg);
   }
   100% {
-    transform: translateX(240%) skewX(-20deg);
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+/* Juicy springy jelly squash-and-stretch physics */
+@keyframes cineva-jelly {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  28% {
+    transform: scale3d(1.1, 0.9, 1);
+  }
+  44% {
+    transform: scale3d(0.93, 1.07, 1);
+  }
+  60% {
+    transform: scale3d(1.05, 0.96, 1);
+  }
+  76% {
+    transform: scale3d(0.98, 1.02, 1);
+  }
+  100% {
+    transform: scale3d(1.02, 1.02, 1);
+  }
+}
+
+@keyframes cineva-jelly-soft {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  30% {
+    transform: scale3d(1.055, 0.945, 1);
+  }
+  50% {
+    transform: scale3d(0.97, 1.03, 1);
+  }
+  72% {
+    transform: scale3d(1.02, 0.985, 1);
+  }
+  100% {
+    transform: scale3d(1.015, 1.015, 1);
   }
 }
 
@@ -91,7 +131,7 @@ body {
   border-radius: 9999px;
   filter: blur(115px);
   will-change: transform;
-  opacity: 0.42;
+  opacity: 0.44;
 }
 
 .cineva-orb-1 {
@@ -118,8 +158,8 @@ body {
   min-height: 320px;
   background: radial-gradient(
     circle,
-    rgba(56, 189, 248, 0.55) 0%,
-    rgba(99, 102, 241, 0.28) 45%,
+    rgba(56, 189, 248, 0.58) 0%,
+    rgba(99, 102, 241, 0.3) 45%,
     transparent 72%
   );
   animation: cineva-float-2 23s ease-in-out infinite;
@@ -134,7 +174,7 @@ body {
   min-height: 300px;
   background: radial-gradient(
     circle,
-    rgba(192, 132, 252, 0.38) 0%,
+    rgba(192, 132, 252, 0.42) 0%,
     color-mix(in srgb, var(--cineva-secondary) 55%, transparent) 45%,
     transparent 74%
   );
@@ -172,41 +212,48 @@ body {
 }
 
 /* =========================================================
-   Luxury Glass Panels, Inputs & Tactile Buttons
+   Liquid Transparent Blurred Glass Panels & Inputs
    ========================================================= */
 .cineva-panel {
   background: linear-gradient(
     165deg,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(16, 16, 26, 0.62) 55%,
-    rgba(10, 10, 18, 0.72) 100%
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(18, 18, 30, 0.42) 55%,
+    rgba(10, 10, 20, 0.56) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 24px 60px -28px rgba(0, 0, 0, 0.92);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px -28px rgba(0, 0, 0, 0.88);
 }
 
 .cineva-input {
-  background-color: rgba(8, 8, 14, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: rgba(12, 12, 22, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   color: #f5f4f0;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .cineva-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--cineva-accent) 75%, white 10%);
-  background-color: rgba(12, 12, 22, 0.96);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cineva-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--cineva-accent) 75%, white 15%);
+  background-color: rgba(16, 16, 28, 0.68);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--cineva-accent) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .cineva-input::placeholder {
-  color: #747488;
+  color: #8b8ba0;
 }
 
+/* =========================================================
+   Transparent Blurred Liquid-Glass Buttons + Jelly Physics
+   ========================================================= */
 .cineva-btn-primary {
   position: relative;
   overflow: hidden;
@@ -216,87 +263,224 @@ body {
   gap: 0.5rem;
   border-radius: 9999px;
   font-weight: 700;
-  color: #09090d;
-  background: linear-gradient(135deg, #fde08d 0%, var(--cineva-accent) 55%, #f58c38 100%);
+  color: #fff8ea;
+  border: 1px solid color-mix(in srgb, var(--cineva-accent) 68%, rgba(255, 255, 255, 0.45));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--cineva-accent) 42%, rgba(255, 255, 255, 0.12)) 0%,
+    color-mix(in srgb, var(--cineva-accent) 20%, transparent) 100%
+  );
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 14px 36px -12px color-mix(in srgb, var(--cineva-accent) 75%, transparent);
-  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 0 -2px 8px color-mix(in srgb, var(--cineva-accent) 22%, transparent),
+    0 12px 34px -10px color-mix(in srgb, var(--cineva-accent) 62%, transparent);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
+  will-change: transform;
+}
+
+.cineva-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .cineva-btn-primary::after {
   content: "";
   position: absolute;
   inset: 0;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  transform: translateX(-160%) skewX(-20deg);
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(-160%) skewX(-22deg);
   pointer-events: none;
 }
 
-.cineva-btn-primary:hover {
-  transform: translateY(-2px) scale(1.015);
+.cineva-btn-primary:hover:not(:disabled) {
+  animation: cineva-jelly 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-color: color-mix(in srgb, var(--cineva-accent) 88%, #ffffff);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--cineva-accent) 56%, rgba(255, 255, 255, 0.16)) 0%,
+    color-mix(in srgb, var(--cineva-accent) 28%, transparent) 100%
+  );
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 20px 44px -10px color-mix(in srgb, var(--cineva-accent) 90%, transparent);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.58),
+    inset 0 -2px 10px color-mix(in srgb, var(--cineva-accent) 32%, transparent),
+    0 18px 44px -8px color-mix(in srgb, var(--cineva-accent) 78%, transparent);
 }
 
-.cineva-btn-primary:hover::after {
-  animation: cineva-sheen 750ms ease;
+.cineva-btn-primary:hover:not(:disabled)::after {
+  animation: cineva-sheen 700ms ease;
 }
 
-.cineva-btn-primary:active {
-  transform: translateY(0) scale(0.985);
+.cineva-btn-primary:active:not(:disabled) {
+  animation: none;
+  transform: scale3d(0.92, 1.07, 1);
+  transition-duration: 90ms;
 }
 
 .cineva-btn-glass {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
+    150deg,
+    rgba(255, 255, 255, 0.16) 0%,
     rgba(255, 255, 255, 0.05) 100%
   );
   color: #ffffff;
   font-weight: 600;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 6px rgba(255, 255, 255, 0.06),
+    0 10px 28px -12px rgba(0, 0, 0, 0.72);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 200ms ease,
+    background 200ms ease,
+    box-shadow 200ms ease;
+  will-change: transform;
 }
 
-.cineva-btn-glass:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255, 255, 255, 0.42);
+.cineva-btn-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-160%) skewX(-22deg);
+  pointer-events: none;
+}
+
+.cineva-btn-glass:hover:not(:disabled) {
+  animation: cineva-jelly 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  border-color: rgba(255, 255, 255, 0.45);
   background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.22) 0%,
+    150deg,
+    rgba(255, 255, 255, 0.24) 0%,
     rgba(255, 255, 255, 0.09) 100%
   );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    0 16px 36px -10px rgba(255, 255, 255, 0.16);
+}
+
+.cineva-btn-glass:hover:not(:disabled)::after {
+  animation: cineva-sheen 720ms ease;
+}
+
+.cineva-btn-glass:active:not(:disabled) {
+  animation: none;
+  transform: scale3d(0.92, 1.07, 1);
+  transition-duration: 90ms;
 }
 
 .cineva-btn-imdb {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 9999px;
-  border: 1px solid rgba(245, 197, 24, 0.55);
-  background: linear-gradient(180deg, rgba(245, 197, 24, 0.24) 0%, rgba(245, 197, 24, 0.1) 100%);
-  color: #f8d44d;
+  border: 1px solid rgba(245, 197, 24, 0.52);
+  background: linear-gradient(
+    145deg,
+    rgba(245, 197, 24, 0.24) 0%,
+    rgba(245, 197, 24, 0.08) 100%
+  );
+  color: #ffe066;
   font-weight: 600;
-  backdrop-filter: blur(12px);
-  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 245, 200, 0.32),
+    0 10px 28px -10px rgba(245, 197, 24, 0.38);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+  will-change: transform;
 }
 
-.cineva-btn-imdb:hover {
-  transform: translateY(-1px);
+.cineva-btn-imdb:hover:not(:disabled) {
+  animation: cineva-jelly 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   border-color: rgba(245, 197, 24, 0.85);
-  background: linear-gradient(180deg, rgba(245, 197, 24, 0.34) 0%, rgba(245, 197, 24, 0.16) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(245, 197, 24, 0.36) 0%,
+    rgba(245, 197, 24, 0.14) 100%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 250, 220, 0.45),
+    0 16px 38px -10px rgba(245, 197, 24, 0.55);
+}
+
+.cineva-btn-imdb:active:not(:disabled) {
+  animation: none;
+  transform: scale3d(0.92, 1.07, 1);
+  transition-duration: 90ms;
+}
+
+/* Reusable jelly glass pill class for tabs, mood chips, nav links, filters */
+.cineva-jelly {
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
+}
+
+.cineva-jelly:hover:not(:disabled) {
+  animation: cineva-jelly-soft 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cineva-jelly:active:not(:disabled) {
+  animation: none;
+  transform: scale3d(0.93, 1.06, 1);
+  transition-duration: 90ms;
+}
+
+/* Global subtle jelly glass feel on standard buttons across portals/forms */
+@layer components {
+  button:not(:disabled) {
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      opacity 180ms ease;
+  }
+
+  button:not(:disabled):hover {
+    animation: cineva-jelly-soft 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  button:not(:disabled):active {
+    animation: none;
+    transform: scale3d(0.93, 1.06, 1);
+    transition-duration: 85ms;
+  }
 }
 
 /* Anamorphic hairline divider */
@@ -336,11 +520,29 @@ body {
   background: rgba(255, 255, 255, 0.3);
 }
 
+/* Respect both OS reduced motion and in-app navbar toggle */
 @media (prefers-reduced-motion: reduce) {
   .cineva-orb,
-  .cineva-beam {
+  .cineva-beam,
+  button,
+  .cineva-jelly,
+  .cineva-btn-primary,
+  .cineva-btn-glass,
+  .cineva-btn-imdb {
     animation: none !important;
+    transition: none !important;
   }
+}
+
+html[data-reduced-motion="true"] .cineva-orb,
+html[data-reduced-motion="true"] .cineva-beam,
+html[data-reduced-motion="true"] button,
+html[data-reduced-motion="true"] .cineva-jelly,
+html[data-reduced-motion="true"] .cineva-btn-primary,
+html[data-reduced-motion="true"] .cineva-btn-glass,
+html[data-reduced-motion="true"] .cineva-btn-imdb {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media print {

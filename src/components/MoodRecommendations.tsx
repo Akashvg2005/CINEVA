@@ -102,10 +102,10 @@ export function MoodRecommendations({
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleMood(mood)}
-                className={`rounded-full px-3.5 py-1.5 text-xs capitalize transition ${
+                className={`cineva-jelly rounded-full px-4 py-1.5 text-xs capitalize backdrop-blur-xl ${
                   active
-                    ? "bg-amber-400 text-black font-semibold shadow-sm shadow-amber-400/30"
-                    : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white"
+                    ? "border border-amber-300/65 bg-amber-400/28 text-amber-50 font-semibold shadow-[0_0_22px_-6px_rgba(245,158,11,0.65),inset_0_1px_0_rgba(255,255,255,0.4)]"
+                    : "border border-white/14 bg-white/[0.05] text-zinc-300 hover:border-white/30 hover:bg-white/[0.12] hover:text-white"
                 }`}
               >
                 {mood}
