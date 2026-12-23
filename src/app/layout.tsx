@@ -35,21 +35,6 @@ export const metadata: Metadata = {
     "Curated theatrical screenings, official trailers, IMDb insights, and interactive 3D auditorium seat booking.",
 };
 
-// Apply saved theme before first paint to eliminate flash
-const themeInitScript = `
-(function(){
-  try {
-    var t = localStorage.getItem('cineva_theme');
-    if (t !== 'storm' && t !== 'sky' && t !== 'honeydew') {
-      t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'sky' : 'storm';
-    }
-    document.documentElement.dataset.theme = t;
-  } catch (e) {
-    document.documentElement.dataset.theme = 'storm';
-  }
-})();
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -58,13 +43,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="storm"
       className={`h-full antialiased ${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className="min-h-full bg-[var(--ink)] text-[var(--text)] flex flex-col selection:bg-[var(--accent)]/30 selection:text-[var(--text)]">
         <Providers>
           <a
