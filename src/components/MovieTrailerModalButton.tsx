@@ -30,10 +30,10 @@ export function MovieTrailerButton({
         rel="noopener noreferrer"
         className={
           variant === "hero"
-            ? "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md hover:bg-white/[0.15] transition"
+            ? "cineva-btn-glass px-6 py-3.5 text-sm"
             : variant === "compact"
-              ? "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-white/15 transition"
-              : "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/15 transition"
+              ? "cineva-btn-glass px-3 py-1.5 text-[11px]"
+              : "cineva-btn-glass px-5 py-2.5 text-xs"
         }
       >
         <Play className="h-3.5 w-3.5" style={{ color: accentColor }} />
@@ -50,10 +50,10 @@ export function MovieTrailerButton({
         onClick={() => setOpen(true)}
         className={
           variant === "hero"
-            ? "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.08] px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md hover:bg-white/[0.16] transition"
+            ? "cineva-btn-glass px-6 py-3.5 text-sm"
             : variant === "compact"
-              ? "inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] font-medium text-zinc-200 hover:bg-white/15 transition"
-              : "inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/15 transition"
+              ? "cineva-btn-glass px-3 py-1.5 text-[11px]"
+              : "cineva-btn-glass px-5 py-2.5 text-xs"
         }
       >
         <Play className="h-3.5 w-3.5 fill-current" style={{ color: accentColor }} />

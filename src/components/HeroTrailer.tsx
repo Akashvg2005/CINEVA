@@ -140,7 +140,7 @@ export function HeroTrailer({
   return (
     <section
       ref={stageRef}
-      className="relative min-h-[84vh] w-full overflow-hidden bg-[#07070a] pt-20"
+      className="relative min-h-[86vh] w-full overflow-hidden pt-20"
     >
       {/* Backdrop Plane */}
       <div
@@ -174,8 +174,8 @@ export function HeroTrailer({
             background: `radial-gradient(ellipse 65% 55% at 74% 38%, ${movie.accentColor}30 0%, ${movie.secondaryColor}28 45%, transparent 78%)`,
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07070a] via-[#07070a]/78 to-[#07070a]/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07070a] via-transparent to-[#07070a]/55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#06060b]/92 via-[#06060b]/68 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06060b] via-transparent to-[#06060b]/40" />
       </div>
 
       {/* Main Content */}
@@ -250,18 +250,14 @@ export function HeroTrailer({
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3.5 pt-3">
               <Link
                 href={`/movies/${movie.slug}`}
-                className="group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-black shadow-2xl transition hover:scale-[1.02]"
-                style={{
-                  backgroundColor: movie.accentColor,
-                  boxShadow: `0 16px 40px -12px ${movie.accentColor}88`,
-                }}
+                className="cineva-btn-primary px-8 py-4 text-sm"
               >
                 <Ticket className="h-4 w-4" />
                 <span>Book Tickets</span>
-                <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                <ChevronRight className="h-4 w-4" />
               </Link>
 
               <MovieTrailerButton
@@ -272,12 +268,27 @@ export function HeroTrailer({
                 label="Watch Trailer"
               />
 
+              {imdbHref && (
+                <a
+                  href={imdbHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cineva-btn-imdb px-5 py-3.5 text-sm"
+                >
+                  <span className="rounded bg-[#f5c518] px-1.5 py-0.5 font-mono text-[10px] font-bold text-black leading-none">
+                    IMDb
+                  </span>
+                  <span>{movie.imdbScore.toFixed(1)}</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+
               {movies.length > 1 && (
                 <button
                   type="button"
                   onClick={() => setIsPlaying((prev) => !prev)}
                   aria-label={isPlaying ? "Pause showcase reel" : "Resume showcase reel"}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-black/45 text-zinc-200 backdrop-blur-md hover:bg-white/10 transition"
+                  className="cineva-btn-glass h-12 w-12 p-0"
                 >
                   {isPlaying ? (
                     <Pause className="h-4 w-4" />

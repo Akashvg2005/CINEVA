@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { Navbar } from "@/components/Navbar";
+import { AnimatedCinemaBg } from "@/components/AnimatedCinemaBg";
 import { LazyBookingAssistant } from "@/components/LazyBookingAssistant";
 import "./globals.css";
 
@@ -38,8 +39,9 @@ export default function RootLayout({
           >
             Skip to main content
           </a>
+          <AnimatedCinemaBg />
           <Navbar />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="relative flex-1">
             {children}
           </main>
           <LazyBookingAssistant />

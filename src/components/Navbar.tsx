@@ -30,57 +30,60 @@ export function Navbar() {
   const isAdmin = role === "ADMIN";
   const isTheaterOwner = role === "THEATER_OWNER" || isAdmin;
 
-  const navLinkClass = (active: boolean, tone: "default" | "sky" | "amber" = "default") => {
+  const navLinkClass = (
+    active: boolean,
+    tone: "default" | "sky" | "amber" = "default"
+  ) => {
     const base =
-      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition-all duration-200";
+      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-200";
     if (tone === "sky") {
       return `${base} ${
         active
-          ? "bg-sky-400/18 text-sky-200 ring-1 ring-sky-400/35"
-          : "text-sky-300/80 hover:bg-sky-400/10 hover:text-sky-200"
+          ? "bg-sky-400 text-black shadow-[0_0_24px_-4px_rgba(56,189,248,0.75)]"
+          : "border border-sky-400/25 bg-sky-400/10 text-sky-200 hover:bg-sky-400/20"
       }`;
     }
     if (tone === "amber") {
       return `${base} ${
         active
-          ? "bg-amber-400/18 text-amber-200 ring-1 ring-amber-400/35"
-          : "text-amber-300/80 hover:bg-amber-400/10 hover:text-amber-200"
+          ? "bg-amber-400 text-black shadow-[0_0_24px_-4px_rgba(251,191,36,0.75)]"
+          : "border border-amber-400/25 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20"
       }`;
     }
     return `${base} ${
       active
-        ? "bg-white/12 text-white ring-1 ring-white/20"
-        : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+        ? "bg-white text-black shadow-[0_0_24px_-6px_rgba(255,255,255,0.65)]"
+        : "text-zinc-200 hover:bg-white/10 hover:text-white"
     }`;
   };
 
   return (
     <header className="no-print fixed top-0 inset-x-0 z-40">
       <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-6">
-        <div className="flex h-14 items-center justify-between rounded-2xl border border-white/[0.09] bg-[#09090f]/80 px-4 backdrop-blur-2xl shadow-[0_12px_40px_-16px_rgba(0,0,0,0.85)]">
-          {/* Brand */}
+        <div className="flex h-16 items-center justify-between rounded-2xl border border-white/15 bg-[#090912]/72 px-4 sm:px-5 backdrop-blur-2xl shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.12)]">
+          {/* Brand Logo */}
           <Link
             href="/"
-            className="group flex items-center gap-2.5"
+            className="group flex items-center gap-3"
             onClick={() => setMobileOpen(false)}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-black shadow-lg shadow-amber-500/20 transition group-hover:scale-105">
-              <Clapperboard className="h-4 w-4" />
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-black shadow-[0_0_22px_-2px_rgba(245,158,11,0.7)] transition group-hover:scale-105">
+              <Clapperboard className="h-4.5 w-4.5" />
             </span>
             <div className="flex flex-col leading-none">
-              <span className="font-serif text-lg font-bold tracking-[0.26em] text-white">
+              <span className="font-serif text-xl font-bold tracking-[0.26em] text-white">
                 CINEVA
               </span>
-              <span className="text-[8.5px] font-mono uppercase tracking-[0.28em] text-amber-300/75 mt-0.5">
+              <span className="mt-0.5 text-[9px] font-mono uppercase tracking-[0.3em] text-amber-300/90">
                 Cinema House
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Center Nav Pills */}
           <nav
             aria-label="Main navigation"
-            className="hidden md:flex items-center gap-1"
+            className="hidden md:flex items-center gap-1.5 rounded-full border border-white/10 bg-black/35 p-1.5 backdrop-blur-xl"
           >
             <Link href="/" className={navLinkClass(pathname === "/")}>
               <Sparkles className="h-3.5 w-3.5" />
@@ -119,66 +122,63 @@ export function Navbar() {
             )}
           </nav>
 
-          {/* Right Utilities */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Right Controls */}
+          <div className="hidden md:flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleReducedMotion}
               aria-pressed={reducedMotion}
-              title={reducedMotion ? "Enable cinematic motion" : "Reduce motion"}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+              title={reducedMotion ? "Enable animated backgrounds" : "Pause animations"}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
                 reducedMotion
-                  ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-300"
-                  : "border-white/10 bg-white/[0.04] text-zinc-400 hover:border-white/25 hover:text-white"
+                  ? "border-emerald-400/50 bg-emerald-400/20 text-emerald-200"
+                  : "border-white/15 bg-white/[0.06] text-zinc-200 hover:border-white/35 hover:bg-white/15"
               }`}
             >
               {reducedMotion ? (
-                <ZapOff className="h-3.5 w-3.5" />
+                <ZapOff className="h-4 w-4" />
               ) : (
-                <Zap className="h-3.5 w-3.5" />
+                <Zap className="h-4 w-4 text-amber-300" />
               )}
             </button>
 
             {session?.user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-white/10">
-                <span className="flex items-center gap-1.5 rounded-full bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-200 border border-white/10">
-                  <User className="h-3 w-3 text-amber-300" />
+              <div className="flex items-center gap-2 pl-2 border-l border-white/15">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-xs font-medium text-white">
+                  <User className="h-3.5 w-3.5 text-amber-300" />
                   <span className="max-w-[110px] truncate">{session.user.name}</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/10 hover:text-white transition"
+                  className="cineva-btn-glass px-3.5 py-2 text-xs"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign Out
                 </button>
               </div>
             ) : (
-              <Link
-                href="/auth/signin"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black hover:bg-amber-300 transition"
-              >
+              <Link href="/auth/signin" className="cineva-btn-primary px-5 py-2 text-xs">
                 <LogIn className="h-3.5 w-3.5" />
                 Sign In
               </Link>
             )}
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* Mobile Hamburger */}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
-            className="flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-200"
+            className="flex md:hidden h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="mt-2 rounded-2xl border border-white/10 bg-[#0b0b12]/95 p-4 backdrop-blur-2xl md:hidden space-y-2 shadow-2xl">
+          <div className="mt-2 rounded-2xl border border-white/15 bg-[#0b0b16]/95 p-4 backdrop-blur-2xl md:hidden space-y-2 shadow-2xl">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -216,21 +216,21 @@ export function Navbar() {
               </Link>
             )}
 
-            <div className="pt-2 mt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <div className="pt-3 mt-2 border-t border-white/10 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={toggleReducedMotion}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-zinc-300"
+                className="cineva-btn-glass px-3.5 py-2 text-xs"
               >
-                {reducedMotion ? <ZapOff className="h-3.5 w-3.5" /> : <Zap className="h-3.5 w-3.5" />}
-                {reducedMotion ? "Motion Off" : "Motion On"}
+                {reducedMotion ? <ZapOff className="h-3.5 w-3.5" /> : <Zap className="h-3.5 w-3.5 text-amber-300" />}
+                {reducedMotion ? "Animations Off" : "Animations On"}
               </button>
 
               {session?.user ? (
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white"
+                  className="cineva-btn-glass px-4 py-2 text-xs"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign Out
@@ -239,7 +239,7 @@ export function Navbar() {
                 <Link
                   href="/auth/signin"
                   onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black"
+                  className="cineva-btn-primary px-5 py-2 text-xs"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   Sign In

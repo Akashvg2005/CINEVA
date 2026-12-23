@@ -78,7 +78,7 @@ export default async function MovieDetailPage({
       .join(" and ") || "cinematic"} tone. Best experienced on a large laser screen with immersive sound.`;
 
   return (
-    <div className="relative min-h-screen bg-[#07070a] pb-24">
+    <div className="relative min-h-screen pb-24">
       {/* Cinematic Backdrop Header */}
       <div className="relative overflow-hidden pt-24 pb-16">
         <div className="absolute inset-0 z-0">
@@ -86,15 +86,15 @@ export default async function MovieDetailPage({
             src={movie.backdropUrl}
             alt={movie.title}
             fetchPriority="high"
-            className="h-full w-full object-cover opacity-55 scale-[1.03]"
+            className="h-full w-full object-cover opacity-50 scale-[1.03]"
           />
           <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(180deg, rgba(7,7,10,0.45) 0%, ${movie.secondaryColor}40 42%, #07070a 100%)`,
+              background: `linear-gradient(180deg, rgba(6,6,11,0.4) 0%, ${movie.secondaryColor}40 42%, rgba(6,6,11,0.95) 100%)`,
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07070a]/90 via-[#07070a]/55 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#06060b]/90 via-[#06060b]/55 to-transparent" />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
@@ -211,7 +211,7 @@ export default async function MovieDetailPage({
                     href={imdbHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#f5c518]/45 bg-[#f5c518]/15 px-6 py-3.5 text-sm font-semibold text-[#f5c518] backdrop-blur-md hover:bg-[#f5c518]/25 transition"
+                    className="cineva-btn-imdb px-6 py-3.5 text-sm"
                   >
                     <span className="rounded bg-[#f5c518] px-1.5 py-0.5 font-mono text-[10px] font-bold text-black leading-none">
                       IMDb
