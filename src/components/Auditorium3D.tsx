@@ -1,7 +1,7 @@
 "use client";
 
 import { type ComponentRef, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, OrbitControls, RoundedBox, Text } from "@react-three/drei";
 import { Eye, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import * as THREE from "three";
@@ -43,15 +43,84 @@ function lerpAngle(current: number, target: number, alpha: number): number {
   return current + diff * alpha;
 }
 
+/**
+ * Keeps Three.js renderer size, inline canvas CSS, DPR, and PerspectiveCamera
+ * aspect ratio locked to the actual container dimensions — especially across
+ * browser native fullscreen enter/exit transitions where R3F can lag at the
+ * previous 1920x1080 inline canvas size.
+ */
+function ViewportSync({
+  containerRef,
+  isFullscreen,
+}: {
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  isFullscreen: boolean;
+}) {
+  const { gl, camera, setSize, invalidate } = useThree();
+
+  useEffect(() => {
+    const sync = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const width = Math.max(1, Math.round(rect.width));
+      const height = Math.max(1, Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      gl.setPixelRatio(dpr);
+      gl.setSize(width, height, false);
+      setSize(width, height, false);
+
+      const canvas = gl.domElement;
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+      canvas.style.display = "block";
+
+      if (camera instanceof THREE.PerspectiveCamera) {
+        camera.aspect = width / height;
+        camera.fov = isFullscreen ? 48 : 46;
+        camera.updateProjectionMatrix();
+      }
+      invalidate();
+    };
+
+    sync();
+    const timers = [
+      window.setTimeout(sync, 40),
+      window.setTimeout(sync, 140),
+      window.setTimeout(sync, 320),
+    ];
+
+    const ro = new ResizeObserver(sync);
+    if (containerRef.current) ro.observe(containerRef.current);
+
+    window.addEventListener("resize", sync);
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      ro.disconnect();
+      window.removeEventListener("resize", sync);
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("webkitfullscreenchange", sync);
+    };
+  }, [containerRef, isFullscreen, gl, camera, setSize, invalidate]);
+
+  return null;
+}
+
 function CameraRig({
   preset,
   povSeat,
+  isFullscreen,
   pointerLookRef,
   controlsRef,
   reducedMotion,
 }: {
   preset: CameraPreset;
   povSeat: SeatDTO | null;
+  isFullscreen: boolean;
   pointerLookRef: React.MutableRefObject<{ x: number; y: number }>;
   controlsRef: React.RefObject<OrbitControlsInstance | null>;
   reducedMotion: boolean;
@@ -64,7 +133,7 @@ function CameraRig({
   useEffect(() => {
     animatingPresetRef.current = !povSeat;
     needsSnapRef.current = true;
-  }, [preset, povSeat]);
+  }, [preset, povSeat, isFullscreen]);
 
   useFrame((state, delta) => {
     const cam = state.camera;
@@ -506,6 +575,7 @@ export function Auditorium3D({
   return (
     <div
       ref={containerRef}
+      data-auditorium-container="true"
       onPointerMove={(e) => {
         if (!povSeat || !containerRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
@@ -518,17 +588,26 @@ export function Auditorium3D({
       }}
       className={
         isFullscreen
-          ? "fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#0b0e12]"
+          ? "fixed inset-0 z-[90] overflow-hidden bg-[#0b0e12]"
           : "relative h-[480px] sm:h-[580px] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[#0b0e12]"
+      }
+      style={
+        isFullscreen
+          ? { position: "fixed", inset: 0, width: "100vw", height: "100dvh", margin: 0 }
+          : undefined
       }
     >
       <Canvas
         shadows
         dpr={[1, 2]}
+        resize={{ scroll: true, debounce: { scroll: 0, resize: 0 } }}
+        style={{ width: "100%", height: "100%", display: "block" }}
         camera={{ position: CAMERA_PRESETS.wide.pos, fov: 46 }}
       >
         <color attach="background" args={["#050508"]} />
         <fog attach="fog" args={["#050508", 22, 52]} />
+
+        <ViewportSync containerRef={containerRef} isFullscreen={isFullscreen} />
 
         <ambientLight intensity={0.5} />
         <directionalLight position={[6, 14, 10]} intensity={0.9} castShadow />
@@ -543,6 +622,7 @@ export function Auditorium3D({
         <CameraRig
           preset={preset}
           povSeat={povSeat}
+          isFullscreen={isFullscreen}
           pointerLookRef={pointerLookRef}
           controlsRef={controlsRef}
           reducedMotion={reducedMotion}

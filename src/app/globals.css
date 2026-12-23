@@ -463,6 +463,28 @@ html[data-seat-fullscreen="true"] .no-print {
   pointer-events: none !important;
 }
 
+/* Lock 3D auditorium & WebGL canvas strictly to container during & after fullscreen */
+[data-auditorium-container="true"]:fullscreen,
+[data-auditorium-container="true"]:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: #0b0e12 !important;
+}
+
+[data-auditorium-container="true"] canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  display: block !important;
+}
+
 @media print {
   body {
     background: #ffffff !important;

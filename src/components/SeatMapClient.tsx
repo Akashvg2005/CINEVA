@@ -105,6 +105,7 @@ export function SeatMapClient({
   const [povSeat, setPovSeat] = useState<SeatDTO | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const auditoriumContainerRef = useRef<HTMLDivElement>(null);
+  const savedScrollYRef = useRef<number>(0);
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string>("");
@@ -149,6 +150,12 @@ export function SeatMapClient({
       const activeEl = getFsElement();
       if (!activeEl) {
         setIsFullscreen(false);
+        setPovSeat(null);
+        // Restore exact scroll offset after native browser fullscreen collapses
+        window.setTimeout(() => {
+          window.scrollTo({ top: savedScrollYRef.current, behavior: "instant" as ScrollBehavior });
+          window.dispatchEvent(new Event("resize"));
+        }, 50);
       } else if (activeEl === auditoriumContainerRef.current) {
         setIsFullscreen(true);
       }
@@ -208,6 +215,7 @@ export function SeatMapClient({
   }, [isFullscreen]);
 
   const enterFullscreen = useCallback(() => {
+    savedScrollYRef.current = window.scrollY;
     setViewMode("3d");
     setIsFullscreen(true);
     // Call native Fullscreen API directly inside user click gesture (required by Safari/Chrome)
@@ -231,6 +239,7 @@ export function SeatMapClient({
 
   const exitFullscreen = useCallback(() => {
     setIsFullscreen(false);
+    setPovSeat(null);
     const activeEl =
       document.fullscreenElement ??
       (document as Document & { webkitFullscreenElement?: Element | null })
@@ -248,6 +257,10 @@ export function SeatMapClient({
         Promise.resolve(exit()).catch(() => {});
       }
     }
+    window.setTimeout(() => {
+      window.scrollTo({ top: savedScrollYRef.current, behavior: "instant" as ScrollBehavior });
+      window.dispatchEvent(new Event("resize"));
+    }, 60);
   }, []);
 
   const toggleFullscreen = useCallback(() => {
