@@ -1,13 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  Calendar,
-  Clock,
-  ExternalLink,
-  Film,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, Calendar, Clock, ExternalLink, Star } from "lucide-react";
 import {
   getMovieBySlug,
   listCinemasMap,
@@ -17,6 +10,8 @@ import {
 } from "@/lib/db";
 import { formatRuntime } from "@/lib/format";
 import { resolveMovieImdbUrl } from "@/lib/media-links";
+import { CountUp } from "@/components/CountUp";
+import { MagneticWrap } from "@/components/MagneticButton";
 import { ShowtimePicker, type ShowDTO } from "@/components/ShowtimePicker";
 import { MovieReviewsSection } from "@/components/MovieReviewsSection";
 import { MovieTrailerButton } from "@/components/MovieTrailerModalButton";
@@ -72,33 +67,52 @@ export default async function MovieDetailPage({
 
   const summary =
     movie.spoilerFreeSummary ||
-    `Audience spotlight: ${movie.title}, directed by ${movie.director}, is praised for its ${movie.moodTags
-      .slice(0, 2)
-      .join(" and ") || "cinematic"} tone. Best experienced on a large laser screen with immersive sound.`;
+    `Audience spotlight: ${movie.title}, directed by ${movie.director}, is praised for its ${
+      movie.moodTags.slice(0, 2).join(" and ") || "cinematic"
+    } tone. Best experienced on a large laser screen with immersive sound.`;
 
   return (
-    <div className="relative min-h-screen pt-24 pb-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
-        <Link href="/" className="cineva-btn-glass px-4 py-1.5 text-xs">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Program
-        </Link>
+    <div
+      className="relative min-h-screen pb-24"
+      style={
+        {
+          "--cineva-accent": movie.accentColor,
+          "--cineva-secondary": movie.secondaryColor,
+        } as React.CSSProperties
+      }
+    >
+      {/* Full-bleed accent-graded hero */}
+      <div className="relative overflow-hidden pt-24 pb-16">
+        <div className="absolute inset-0 z-0">
+          <img
+            src={movie.backdropUrl}
+            alt={movie.title}
+            fetchPriority="high"
+            className="h-full w-full object-cover opacity-55 scale-[1.03]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, rgba(7,7,10,0.45) 0%, ${movie.secondaryColor}44 45%, #07070a 100%)`,
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07070a]/92 via-[#07070a]/62 to-transparent" />
+        </div>
 
-        {/* Framed Editorial Movie Header */}
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/90 bg-slate-900 shadow-[0_28px_64px_-28px_rgba(15,23,42,0.34),0_0_0_1px_rgba(15,23,42,0.06)]">
-          <div className="absolute inset-0 z-0">
-            <img
-              src={movie.backdropUrl}
-              alt={movie.title}
-              fetchPriority="high"
-              className="h-full w-full object-cover opacity-55 scale-[1.02]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/72 to-slate-950/35" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/88 via-transparent to-slate-950/25" />
-          </div>
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 space-y-8">
+          <Link href="/" className="cineva-btn-glass rounded-full px-4 py-1.5 text-xs">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Program</span>
+          </Link>
 
-          <div className="relative z-10 grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[240px_1fr] lg:p-12 items-end">
-            <div className="mx-auto w-[200px] sm:w-[230px] lg:w-full overflow-hidden rounded-2xl border border-white/40 bg-slate-950 shadow-2xl">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[270px_1fr] items-end">
+            <div
+              className="mx-auto w-[210px] sm:w-[250px] lg:w-full overflow-hidden rounded-[14px] border bg-[#0e0e13] shadow-2xl"
+              style={{
+                borderColor: `${movie.accentColor}55`,
+                boxShadow: `0 28px 65px -20px ${movie.accentColor}55`,
+              }}
+            >
               <img
                 src={movie.posterUrl}
                 alt={movie.title}
@@ -106,54 +120,70 @@ export default async function MovieDetailPage({
               />
             </div>
 
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
-                <span className="rounded-full bg-sky-500/90 px-3 py-1 font-semibold text-white">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-3 font-sans text-[11px] uppercase tracking-[0.14em] text-[#a39e95]">
+                <span style={{ color: movie.accentColor }} className="font-semibold">
                   Now Showing
                 </span>
-                <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-white backdrop-blur-md">
-                  {movie.rating}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-white backdrop-blur-md">
-                  <Clock className="h-3 w-3 text-sky-200" />
+                <span className="text-white/25">·</span>
+                <span className="text-[#f3eee6]">{movie.rating}</span>
+                <span className="text-white/25">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
                   {formatRuntime(movie.durationMinutes)}
                 </span>
                 {movie.releaseDate && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-white/90 backdrop-blur-md">
-                    <Calendar className="h-3 w-3 text-sky-200" />
-                    {movie.releaseDate.slice(0, 10)}
-                  </span>
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3 w-3" />
+                      {movie.releaseDate.slice(0, 10)}
+                    </span>
+                  </>
                 )}
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-white backdrop-blur-md">
-                  <Star className="h-3 w-3 fill-sky-300 text-sky-300" />
-                  {movie.imdbScore.toFixed(1)} / 10
+                <span className="text-white/25">·</span>
+                <span
+                  className="inline-flex items-center gap-1 font-mono font-semibold tabular-nums"
+                  style={{ color: movie.accentColor }}
+                >
+                  <Star className="h-3 w-3 fill-current" />
+                  <CountUp value={movie.imdbScore} decimals={1} duration={650} />
+                  <span>/10</span>
                 </span>
               </div>
 
-              <h1 className="font-serif text-4xl font-semibold text-white sm:text-6xl leading-[1.02]">
+              <h1
+                className="font-serif font-medium tracking-[-0.025em] text-[#f3eee6] leading-[0.98]"
+                style={{ fontSize: "clamp(40px, 6vw, 76px)" }}
+              >
                 {movie.title}
               </h1>
 
-              <p className="text-lg font-medium text-sky-200">{movie.tagline}</p>
+              <p
+                className="font-serif italic text-xl sm:text-2xl"
+                style={{ color: movie.accentColor }}
+              >
+                {movie.tagline}
+              </p>
 
-              <p className="max-w-3xl text-sm leading-relaxed text-slate-200/90 sm:text-[15px]">
+              <p className="max-w-3xl text-sm sm:text-[15px] leading-relaxed text-[#c9c3b8]">
                 {movie.synopsis}
               </p>
 
-              <div className="flex flex-wrap gap-x-8 gap-y-2 pt-1 text-xs">
+              <div className="flex flex-wrap gap-x-8 gap-y-3 pt-1 text-xs">
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7c776f]">
                     Director
                   </span>
-                  <p className="mt-0.5 text-sm font-medium text-white">
+                  <p className="mt-0.5 text-sm font-medium text-[#f3eee6]">
                     {movie.director}
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7c776f]">
                     Starring
                   </span>
-                  <p className="mt-0.5 text-sm text-slate-200">
+                  <p className="mt-0.5 text-sm text-[#d6d0c6]">
                     {movie.cast.join(", ")}
                   </p>
                 </div>
@@ -163,34 +193,32 @@ export default async function MovieDetailPage({
                 {movie.genres.map((g) => (
                   <span
                     key={g}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] text-white backdrop-blur-md"
+                    className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-[#d6d0c6]"
                   >
-                    <Film className="h-3 w-3 text-sky-300" />
                     {g}
                   </span>
                 ))}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <MovieTrailerButton
-                  trailerUrl={movie.trailerUrl}
-                  movieTitle={movie.title}
-                  accentColor="#38bdf8"
-                  variant="hero"
-                  label="Watch Official Trailer"
-                />
+                <MagneticWrap strength={4}>
+                  <MovieTrailerButton
+                    trailerUrl={movie.trailerUrl}
+                    movieTitle={movie.title}
+                    accentColor={movie.accentColor}
+                    variant="hero"
+                    label="Watch Official Trailer"
+                  />
+                </MagneticWrap>
 
                 {imdbHref && (
                   <a
                     href={imdbHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="cineva-btn-glass-dark px-6 py-3 text-sm"
+                    className="cineva-btn-imdb px-6 py-3.5 text-xs uppercase tracking-[0.1em]"
                   >
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-900 leading-none">
-                      IMDb
-                    </span>
-                    <span>{movie.imdbScore.toFixed(1)} · View Page</span>
+                    <span>IMDb {movie.imdbScore.toFixed(1)} · View Page</span>
                     <ExternalLink className="h-3.5 w-3.5 opacity-80" />
                   </a>
                 )}
@@ -198,13 +226,15 @@ export default async function MovieDetailPage({
             </div>
           </div>
         </div>
+      </div>
 
-        <ShowtimePicker shows={shows} accentColor="#0284c7" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4">
+        <ShowtimePicker shows={shows} accentColor={movie.accentColor} />
         <MovieReviewsSection
           slug={movie.slug}
           initialSummary={summary}
           initialReviews={reviews}
-          accentColor="#0284c7"
+          accentColor={movie.accentColor}
         />
       </div>
     </div>

@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Bot,
   CheckCircle2,
-  Loader2,
   Send,
   Sparkles,
   X,
@@ -237,9 +236,22 @@ export function BookingAssistant() {
               ))}
 
               {loading && (
-                <div className="flex items-center gap-2 text-xs text-zinc-400">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-300" />
-                  Searching showtimes and scoring seats...
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/[0.08] bg-[#16161d]/90 px-3.5 py-2 text-[11px] text-[#a39e95]">
+                  <span className="flex items-center gap-1">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full animate-pulse"
+                      style={{ backgroundColor: "var(--cineva-accent)" }}
+                    />
+                    <span
+                      className="h-1.5 w-1.5 rounded-full animate-pulse [animation-delay:150ms]"
+                      style={{ backgroundColor: "var(--cineva-accent)" }}
+                    />
+                    <span
+                      className="h-1.5 w-1.5 rounded-full animate-pulse [animation-delay:300ms]"
+                      style={{ backgroundColor: "var(--cineva-accent)" }}
+                    />
+                  </span>
+                  <span>Searching showtimes &amp; scoring seats</span>
                 </div>
               )}
             </div>
@@ -293,9 +305,9 @@ export function BookingAssistant() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle AI booking assistant"
-        className="flex items-center gap-2 rounded-full border border-amber-400/40 bg-[#0D0D14]/90 px-4 py-3 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl hover:border-amber-300 hover:bg-zinc-900 transition"
+        className="cineva-btn-glass rounded-full border-[var(--cineva-accent)]/40 px-4 py-3 text-xs font-semibold shadow-2xl"
       >
-        <Bot className="h-4 w-4 text-amber-300" />
+        <Bot className="h-4 w-4" style={{ color: "var(--cineva-accent)" }} />
         <span>AI Concierge</span>
       </button>
     </div>
