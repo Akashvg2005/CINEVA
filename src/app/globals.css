@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #060609;
-  --foreground: #f4f4f6;
-  --cineva-accent: #e59a3c;
-  --cineva-secondary: #4a1e0e;
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  --background: #07070a;
+  --surface: #0e0e14;
+  --surface-elevated: #14141d;
+  --foreground: #f5f4f0;
+  --muted: #9a9aa8;
+  --cineva-accent: #e5a94c;
+  --cineva-secondary: #3a1d10;
+  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", "Georgia", "Times New Roman", serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
 }
 
@@ -19,31 +22,56 @@
 }
 
 html {
-  background-color: #060609;
-  color: #f4f4f6;
+  background-color: var(--background);
+  color: var(--foreground);
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #060609;
-  color: #f4f4f6;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
 }
 
-/* Subtle 35mm film grain texture */
-.film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+/* Luxury surface & panel tokens */
+.cineva-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.018) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
 }
 
-/* Anamorphic lens flare gradient line */
+.cineva-input {
+  background-color: rgba(8, 8, 12, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #f5f4f0;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cineva-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--cineva-accent) 70%, white 10%);
+  background-color: rgba(12, 12, 18, 0.95);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cineva-accent) 18%, transparent);
+}
+
+.cineva-input::placeholder {
+  color: #6b6b7a;
+}
+
+/* Anamorphic hairline divider */
 .anamorphic-flare {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--cineva-accent) 45%, transparent) 30%,
-    rgba(255, 255, 255, 0.85) 50%,
-    color-mix(in srgb, var(--cineva-accent) 45%, transparent) 70%,
+    color-mix(in srgb, var(--cineva-accent) 42%, transparent) 25%,
+    rgba(255, 248, 232, 0.65) 50%,
+    color-mix(in srgb, var(--cineva-accent) 42%, transparent) 75%,
     transparent 100%
   );
 }
@@ -55,6 +83,22 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Crisp custom scrollbars for panels */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #07070a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 @media print {

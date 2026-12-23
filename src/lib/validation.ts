@@ -89,9 +89,58 @@ export const adminCreateMovieSchema = z.object({
   moodTags: z.array(z.string().min(1)).min(1),
   durationMinutes: z.number().int().min(40).max(360),
   rating: z.string().min(1).max(12),
+  releaseDate: z.string().optional(),
+  posterUrl: z.string().max(500).optional(),
+  backdropUrl: z.string().max(500).optional(),
+  trailerUrl: z.string().max(500).optional(),
+  imdbUrl: z.string().max(300).optional(),
+  imdbScore: z.number().min(0).max(10).optional(),
   accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   secondaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   featured: z.boolean().default(false),
+});
+
+export const theaterCreateMovieSchema = adminCreateMovieSchema.extend({
+  preferredScreenIds: z.array(z.string().min(1)).max(20).default([]),
+  initialStartTime: z.string().datetime().optional(),
+  initialFormat: z.string().min(1).max(40).optional(),
+  initialLanguage: z.string().min(1).max(40).optional(),
+  priceTiers: z
+    .object({
+      STANDARD: z.number().int().min(100).max(50000),
+      PREMIUM: z.number().int().min(100).max(50000),
+      VIP: z.number().int().min(100).max(50000),
+    })
+    .optional(),
+});
+
+export const theaterUpdateMovieMarketingSchema = z.object({
+  movieId: z.string().min(1),
+  trailerUrl: z.string().max(500).optional(),
+  imdbUrl: z.string().max(300).optional(),
+  imdbScore: z.number().min(0).max(10).optional(),
+  posterUrl: z.string().max(500).optional(),
+  backdropUrl: z.string().max(500).optional(),
+});
+
+export const theaterCreateCinemaSchema = z.object({
+  name: z.string().min(2).max(100),
+  city: z.string().min(2).max(60),
+  address: z.string().min(4).max(180),
+  ownerMode: z.enum(["self", "new_owner", "existing_owner"]).default("self"),
+  existingOwnerId: z.string().min(1).optional(),
+  newOwner: z
+    .object({
+      name: z.string().min(2).max(80),
+      email: z.string().email(),
+      password: z.string().min(6).max(100),
+    })
+    .optional(),
+  createInitialScreen: z.boolean().default(true),
+  initialScreenName: z.string().min(2).max(80).default("Main House 4K"),
+  initialScreenFormat: z.string().min(1).max(40).default("Dolby Atmos"),
+  initialScreenRows: z.number().int().min(4).max(10).default(7),
+  initialScreenCols: z.number().int().min(6).max(14).default(10),
 });
 
 export const adminCreateShowSchema = z.object({

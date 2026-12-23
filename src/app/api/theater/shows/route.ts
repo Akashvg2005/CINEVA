@@ -6,6 +6,7 @@ import { requireTheaterOwnerSession } from "@/lib/admin-auth";
 import {
   getMovieById,
   getShowById,
+  invalidateShowsCache,
   listScreensMap,
   type ShowDoc,
 } from "@/lib/db";
@@ -87,6 +88,7 @@ export async function POST(request: Request) {
 
     const db = getFirestoreDb();
     await db.collection(COLLECTIONS.shows).doc(id).set(show);
+    invalidateShowsCache();
     revalidatePath(`/movies/${movie.slug}`);
 
     return NextResponse.json({ show }, { status: 201 });
@@ -141,6 +143,7 @@ export async function PATCH(request: Request) {
     const db = getFirestoreDb();
     const ref = db.collection(COLLECTIONS.shows).doc(existing.id);
     await ref.update(updates);
+    invalidateShowsCache();
     const updated = (await ref.get()).data();
 
     return NextResponse.json({ show: updated });
@@ -198,6 +201,7 @@ export async function DELETE(request: Request) {
     }
 
     await db.collection(COLLECTIONS.shows).doc(existing.id).delete();
+    invalidateShowsCache();
     return NextResponse.json({ deleted: true, showId: existing.id });
   } catch (err) {
     console.error("DELETE /api/theater/shows error:", err);

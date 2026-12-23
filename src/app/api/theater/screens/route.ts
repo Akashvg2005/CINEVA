@@ -2,7 +2,11 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { requireTheaterOwnerSession } from "@/lib/admin-auth";
 import { generateAuditoriumSeats } from "@/lib/catalog-data";
-import type { ScreenDoc, SeatDoc } from "@/lib/db";
+import {
+  invalidateScreensCache,
+  type ScreenDoc,
+  type SeatDoc,
+} from "@/lib/db";
 import { COLLECTIONS, getFirestoreDb } from "@/lib/firebase-admin";
 import { theaterCreateScreenSchema } from "@/lib/validation";
 
@@ -54,6 +58,7 @@ export async function POST(request: Request) {
       cinemaId,
       name,
       format,
+      seatCount: generatedSeats.length,
       seatLayout: {
         rows,
         columns: colsCount,
@@ -76,6 +81,7 @@ export async function POST(request: Request) {
       batch.set(db.collection(COLLECTIONS.seats).doc(seatDoc.id), seatDoc);
     }
     await batch.commit();
+    invalidateScreensCache();
 
     return NextResponse.json(
       { screen, seatCount: generatedSeats.length },

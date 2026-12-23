@@ -1,15 +1,65 @@
 import { listMovies } from "@/lib/db";
+import {
+  rankRecommendedMovies,
+  type RecommendableMovie,
+} from "@/lib/embeddings";
 import { HomeShowcase } from "@/components/HomeShowcase";
 import type { MovieDTO } from "@/components/HeroTrailer";
+import type { RecommendationItem } from "@/components/MoodRecommendations";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   let movies: MovieDTO[] = [];
+  let initialRecommendations: RecommendationItem[] = [];
   let dbError = false;
 
   try {
-    movies = await listMovies();
+    const rawMovies = await listMovies();
+    // Strip heavy embedding vectors from the RSC payload sent to the client!
+    movies = rawMovies.map(({ embedding: _emb, ...rest }) => {
+      void _emb;
+      return rest;
+    });
+
+    const candidates: RecommendableMovie[] = rawMovies.map((m) => ({
+      id: m.id,
+      slug: m.slug,
+      title: m.title,
+      tagline: m.tagline,
+      posterUrl: m.posterUrl,
+      accentColor: m.accentColor,
+      secondaryColor: m.secondaryColor,
+      genres: m.genres,
+      moodTags: m.moodTags,
+      imdbScore: m.imdbScore,
+      durationMinutes: m.durationMinutes,
+      rating: m.rating,
+      embedding: m.embedding,
+      synopsis: m.synopsis,
+      director: m.director,
+    }));
+
+    initialRecommendations = rankRecommendedMovies({
+      candidates,
+      watchedMovies: [],
+      selectedMoods: ["atmospheric", "cosmic"],
+      excludeWatched: false,
+    })
+      .slice(0, 5)
+      .map((item) => ({
+        movie: {
+          id: item.movie.id,
+          slug: item.movie.slug,
+          title: item.movie.title,
+          tagline: item.movie.tagline,
+          posterUrl: item.movie.posterUrl,
+          accentColor: item.movie.accentColor,
+          genres: item.movie.genres,
+        },
+        matchPercent: item.matchPercent,
+        reasons: item.reasons,
+      }));
   } catch (err) {
     console.error("Failed to fetch movies from Firestore:", err);
     dbError = true;
@@ -35,5 +85,10 @@ export default async function HomePage() {
     );
   }
 
-  return <HomeShowcase movies={movies} />;
+  return (
+    <HomeShowcase
+      movies={movies}
+      initialRecommendations={initialRecommendations}
+    />
+  );
 }

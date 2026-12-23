@@ -1,23 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Building2,
   CalendarPlus,
   DollarSign,
   ExternalLink,
+  Film,
+  Link2,
   Loader2,
   Monitor,
-  Plus,
+  Play,
   Save,
+  Star,
   Ticket,
   Trash2,
+  X,
 } from "lucide-react";
 import { formatCents } from "@/lib/format";
+import { parseTrailerUrl, resolveMovieImdbUrl } from "@/lib/media-links";
+import { CreateMovieMarketingForm } from "./CreateMovieMarketingForm";
+import { TheaterSetupPanel } from "./TheaterSetupPanel";
 import { TmdbImporterPanel } from "./TmdbImporterPanel";
 
 interface TheaterOverview {
+  role: string;
   cinemas: Array<{ id: string; name: string; city: string; address: string }>;
   screens: Array<{
     id: string;
@@ -29,10 +37,18 @@ interface TheaterOverview {
   }>;
   movies: Array<{
     id: string;
+    slug: string;
     title: string;
+    director: string;
+    genres: string[];
     durationMinutes: number;
     rating: string;
     accentColor: string;
+    posterUrl: string;
+    trailerUrl: string;
+    imdbUrl: string | null;
+    imdbScore: number;
+    featured: boolean;
   }>;
   shows: Array<{
     id: string;
@@ -43,10 +59,18 @@ interface TheaterOverview {
     language: string;
     priceTiers: { STANDARD: number; PREMIUM: number; VIP: number };
     movieTitle: string;
+    movieSlug: string;
     accentColor: string;
     screenName: string;
     cinemaName: string;
     soldSeats: number;
+  }>;
+  owners: Array<{
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    managedCinemaIds: string[];
   }>;
   stats: {
     totalRevenueCents: number;
@@ -76,8 +100,10 @@ function toDatetimeLocalValue(iso: string): string {
 export function TheaterPortalClient() {
   const [data, setData] = useState<TheaterOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<"screenings" | "movies" | "venues">("screenings");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [cinemaFilter, setCinemaFilter] = useState("ALL");
 
   // Schedule new screening state
   const [movieId, setMovieId] = useState("");
@@ -93,24 +119,17 @@ export function TheaterPortalClient() {
   const [premPrice, setPremPrice] = useState(22);
   const [vipPrice, setVipPrice] = useState(32);
 
-  // Add new auditorium screen state
-  const [newScreenCinemaId, setNewScreenCinemaId] = useState("");
-  const [newScreenName, setNewScreenName] = useState("");
-  const [newScreenFormat, setNewScreenFormat] = useState("Dolby Atmos");
-  const [newScreenRows, setNewScreenRows] = useState(7);
-  const [newScreenCols, setNewScreenCols] = useState(10);
-
   const [schedulingShow, setSchedulingShow] = useState(false);
-  const [scheduleFeedback, setScheduleFeedback] = useState<{
-    ok: boolean;
-    text: string;
-  } | null>(null);
   const [savingShowId, setSavingShowId] = useState<string | null>(null);
   const [deletingShowId, setDeletingShowId] = useState<string | null>(null);
-  const [addingScreen, setAddingScreen] = useState(false);
-
-  // Inline edits per showtime
   const [drafts, setDrafts] = useState<Record<string, ShowDraft>>({});
+
+  // Quick edit marketing modal state
+  const [editingMovie, setEditingMovie] = useState<TheaterOverview["movies"][number] | null>(null);
+  const [editTrailer, setEditTrailer] = useState("");
+  const [editImdb, setEditImdb] = useState("");
+  const [editScore, setEditScore] = useState(8.0);
+  const [savingMarketing, setSavingMarketing] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
@@ -123,9 +142,6 @@ export function TheaterPortalClient() {
       );
       setScreenId((p) =>
         p && json.screens.some((s) => s.id === p) ? p : (json.screens[0]?.id ?? "")
-      );
-      setNewScreenCinemaId((p) =>
-        p && json.cinemas.some((c) => c.id === p) ? p : (json.cinemas[0]?.id ?? "")
       );
 
       const nextDrafts: Record<string, ShowDraft> = {};
@@ -152,40 +168,30 @@ export function TheaterPortalClient() {
     return () => clearTimeout(id);
   }, [loadData]);
 
+  const notifyOk = (msg: string) => {
+    setErrorMsg(null);
+    setStatusMsg(msg);
+  };
+
+  const filteredShows = useMemo(() => {
+    if (!data) return [];
+    if (cinemaFilter === "ALL") return data.shows;
+    return data.shows.filter((s) => s.cinemaName === cinemaFilter);
+  }, [data, cinemaFilter]);
+
   const handleScheduleShow = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
     setErrorMsg(null);
-    setScheduleFeedback(null);
 
-    if (!movieId) {
-      const msg = "Please select a movie to schedule.";
-      setErrorMsg(msg);
-      setScheduleFeedback({ ok: false, text: msg });
-      return;
-    }
-    if (!screenId) {
-      const msg = "Please add an auditorium screen before scheduling.";
-      setErrorMsg(msg);
-      setScheduleFeedback({ ok: false, text: msg });
+    if (!movieId || !screenId) {
+      setErrorMsg("Select both a movie and an auditorium screen.");
       return;
     }
 
     const parsedDate = new Date(startLocal);
     if (!startLocal || Number.isNaN(parsedDate.getTime())) {
-      const msg = "Please enter a valid date and time.";
-      setErrorMsg(msg);
-      setScheduleFeedback({ ok: false, text: msg });
-      return;
-    }
-
-    const stdCents = Math.round((Number(stdPrice) || 0) * 100);
-    const premCents = Math.round((Number(premPrice) || 0) * 100);
-    const vipCents = Math.round((Number(vipPrice) || 0) * 100);
-    if (stdCents < 100 || premCents < 100 || vipCents < 100) {
-      const msg = "Ticket prices must be at least $1.00 for every tier.";
-      setErrorMsg(msg);
-      setScheduleFeedback({ ok: false, text: msg });
+      setErrorMsg("Please enter a valid date and time.");
       return;
     }
 
@@ -201,26 +207,21 @@ export function TheaterPortalClient() {
           format: format.trim() || "IMAX",
           language: language.trim() || "English",
           priceTiers: {
-            STANDARD: stdCents,
-            PREMIUM: premCents,
-            VIP: vipCents,
+            STANDARD: Math.max(100, Math.round((Number(stdPrice) || 1) * 100)),
+            PREMIUM: Math.max(100, Math.round((Number(premPrice) || 1) * 100)),
+            VIP: Math.max(100, Math.round((Number(vipPrice) || 1) * 100)),
           },
         }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = d.error || "Could not schedule screening.";
-        setErrorMsg(msg);
-        setScheduleFeedback({ ok: false, text: msg });
+        setErrorMsg(d.error || "Could not schedule screening.");
         return;
       }
-      setStatusMsg("New screening published.");
-      setScheduleFeedback({ ok: true, text: "New screening published." });
+      notifyOk("New screening published and live for booking.");
       await loadData();
     } catch {
-      const msg = "Network error while scheduling screening.";
-      setErrorMsg(msg);
-      setScheduleFeedback({ ok: false, text: msg });
+      setErrorMsg("Network error while scheduling screening.");
     } finally {
       setSchedulingShow(false);
     }
@@ -231,7 +232,6 @@ export function TheaterPortalClient() {
     if (!draft) return;
     setStatusMsg(null);
     setErrorMsg(null);
-
     const parsedDate = new Date(draft.startTimeLocal);
     if (!draft.startTimeLocal || Number.isNaN(parsedDate.getTime())) {
       setErrorMsg("Please enter a valid screening date and time.");
@@ -260,7 +260,7 @@ export function TheaterPortalClient() {
         setErrorMsg(d.error || "Could not update screening.");
         return;
       }
-      setStatusMsg("Screening timing & pricing updated.");
+      notifyOk("Screening timing & pricing updated.");
       await loadData();
     } catch {
       setErrorMsg("Network error while saving changes.");
@@ -284,7 +284,7 @@ export function TheaterPortalClient() {
         setErrorMsg(d.error || "Could not remove screening.");
         return;
       }
-      setStatusMsg("Screening cancelled.");
+      notifyOk("Screening removed.");
       await loadData();
     } catch {
       setErrorMsg("Network error while removing screening.");
@@ -293,53 +293,55 @@ export function TheaterPortalClient() {
     }
   };
 
-  const handleCreateScreen = async (e: React.FormEvent) => {
+  const openMarketingEdit = (movie: TheaterOverview["movies"][number]) => {
+    setEditingMovie(movie);
+    const parsedTrailer = parseTrailerUrl(movie.trailerUrl);
+    setEditTrailer(parsedTrailer.watchUrl ?? (movie.trailerUrl.startsWith("cineva://") ? "" : movie.trailerUrl));
+    setEditImdb(movie.imdbUrl ?? "");
+    setEditScore(movie.imdbScore ?? 8.0);
+  };
+
+  const handleSaveMarketing = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMsg(null);
+    if (!editingMovie) return;
+    setSavingMarketing(true);
     setErrorMsg(null);
-    setAddingScreen(true);
     try {
-      const res = await fetch("/api/theater/screens", {
-        method: "POST",
+      const res = await fetch("/api/theater/movies", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          cinemaId: newScreenCinemaId,
-          name: newScreenName.trim(),
-          format: newScreenFormat.trim(),
-          rowsCount: Number(newScreenRows),
-          colsCount: Number(newScreenCols),
+          movieId: editingMovie.id,
+          trailerUrl: editTrailer.trim(),
+          imdbUrl: editImdb.trim(),
+          imdbScore: Number(editScore),
         }),
       });
-      const d = await res.json().catch(() => ({}));
+      const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(d.error || "Failed to add screen.");
+        setErrorMsg(json.error || "Could not update marketing links.");
         return;
       }
-      setNewScreenName("");
-      if (d.screen?.id) {
-        setScreenId(d.screen.id);
-      }
-      setStatusMsg(`Added auditorium (${d.seatCount} seats ready).`);
+      setEditingMovie(null);
+      notifyOk(`Updated trailer & IMDb links for "${editingMovie.title}".`);
       await loadData();
-    } catch {
-      setErrorMsg("Network error while creating screen.");
     } finally {
-      setAddingScreen(false);
+      setSavingMarketing(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-28 text-zinc-400 gap-2">
+      <div className="flex items-center justify-center py-28 text-zinc-400 gap-2 text-sm">
         <Loader2 className="h-5 w-5 animate-spin text-sky-400" />
-        Loading theater schedules...
+        Loading theater studio...
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="rounded-2xl border border-white/10 p-8 text-center text-zinc-400">
+      <div className="cineva-panel rounded-2xl p-8 text-center text-zinc-400">
         Unable to load theater portal data.
       </div>
     );
@@ -347,274 +349,343 @@ export function TheaterPortalClient() {
 
   return (
     <div className="space-y-8">
-      {/* Managed Cinemas & Stats */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>MANAGED THEATERS</span>
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="cineva-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+            <span>Theaters</span>
             <Building2 className="h-4 w-4 text-sky-400" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-white">
+          <div className="mt-2 font-mono text-3xl font-semibold text-white">
             {data.cinemas.length}
           </div>
-          <p className="mt-1 text-xs text-zinc-400 truncate">
-            {data.cinemas.map((c) => c.name).join(", ")}
+          <p className="mt-1 text-[11px] text-zinc-500 truncate">
+            {data.cinemas.map((c) => c.name).join(", ") || "None yet"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>AUDITORIUM SCREENS</span>
+        <div className="cineva-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+            <span>Screens</span>
             <Monitor className="h-4 w-4 text-amber-300" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-white">
+          <div className="mt-2 font-mono text-3xl font-semibold text-white">
             {data.stats.totalScreens}
           </div>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            {data.screens.reduce((s, sc) => s + sc.seatCount, 0)} total seats
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>SCHEDULED SHOWS</span>
+        <div className="cineva-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+            <span>Showtimes</span>
             <Ticket className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-white">
+          <div className="mt-2 font-mono text-3xl font-semibold text-white">
             {data.stats.totalShows}
           </div>
+          <p className="mt-1 text-[11px] text-zinc-500">
+            {data.movies.length} movies in catalog
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-            <span>THEATER REVENUE</span>
+        <div className="cineva-panel rounded-2xl p-5">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+            <span>Revenue</span>
             <DollarSign className="h-4 w-4 text-amber-300" />
           </div>
-          <div className="mt-2 font-mono text-3xl font-bold text-white">
+          <div className="mt-2 font-mono text-3xl font-semibold text-white">
             {formatCents(data.stats.totalRevenueCents)}
           </div>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-[11px] text-zinc-500">
             {data.stats.totalTicketsSold} tickets sold
           </p>
         </div>
       </div>
 
-      {(statusMsg || errorMsg) && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-xs ${
-            errorMsg
-              ? "border-rose-500/40 bg-rose-500/10 text-rose-200"
-              : "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-          }`}
-        >
-          {errorMsg || statusMsg}
+      {/* Navigation Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["screenings", "Screenings & Timings", CalendarPlus],
+              ["movies", "Movies & Marketing", Film],
+              ["venues", "Theaters, Screens & Owners", Building2],
+            ] as const
+          ).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
+                tab === id
+                  ? "bg-sky-400 text-black font-semibold shadow-lg shadow-sky-500/20"
+                  : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.08] hover:text-white"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
         </div>
-      )}
 
-      <TmdbImporterPanel onImported={() => void loadData()} />
+        {(statusMsg || errorMsg) && (
+          <div
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs ${
+              errorMsg
+                ? "border-rose-500/35 bg-rose-500/10 text-rose-200"
+                : "border-emerald-400/35 bg-emerald-400/10 text-emerald-200"
+            }`}
+          >
+            <span>{errorMsg || statusMsg}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setStatusMsg(null);
+                setErrorMsg(null);
+              }}
+              aria-label="Dismiss notification"
+              className="opacity-70 hover:opacity-100"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+      </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
-        {/* Left: Manage Screenings & Timings */}
-        <div className="space-y-4">
-          <h2 className="font-serif text-2xl text-white">
-            Screenings & Timings ({data.shows.length})
-          </h2>
-
-          {data.shows.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-white/15 p-8 text-center text-sm text-zinc-400">
-              No screenings scheduled yet for your theater. Use the scheduler on
-              the right to publish your first showtime.
+      {/* TAB 1: Screenings */}
+      {tab === "screenings" && (
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-2xl text-white">
+                Scheduled Screenings ({filteredShows.length})
+              </h2>
+              {data.cinemas.length > 1 && (
+                <select
+                  value={cinemaFilter}
+                  onChange={(e) => setCinemaFilter(e.target.value)}
+                  className="cineva-input rounded-full px-3.5 py-1.5 text-xs"
+                >
+                  <option value="ALL">All Theaters</option>
+                  {data.cinemas.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
-          ) : (
-            <div className="space-y-3">
-              {data.shows.map((sh) => {
-                const draft = drafts[sh.id];
-                if (!draft) return null;
-                return (
-                  <div
-                    key={sh.id}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: sh.accentColor }}
-                          />
-                          <h3 className="font-serif text-lg font-semibold text-white">
-                            {sh.movieTitle}
-                          </h3>
+
+            {filteredShows.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-white/15 p-10 text-center space-y-2 text-sm text-zinc-400">
+                <p className="font-serif text-xl text-white">No screenings yet</p>
+                <p className="text-xs">
+                  Use the scheduler on the right or add a movie in the Movies &amp;
+                  Marketing tab.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredShows.map((sh) => {
+                  const draft = drafts[sh.id];
+                  if (!draft) return null;
+                  return (
+                    <div
+                      key={sh.id}
+                      className="cineva-panel rounded-2xl p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: sh.accentColor }}
+                            />
+                            <h3 className="font-serif text-lg font-semibold text-white">
+                              {sh.movieTitle}
+                            </h3>
+                          </div>
+                          <p className="text-xs text-zinc-400">
+                            {sh.cinemaName} · {sh.screenName} ·{" "}
+                            <span className="font-mono text-zinc-300">
+                              {sh.soldSeats} sold
+                            </span>
+                          </p>
                         </div>
-                        <p className="text-xs text-zinc-400">
-                          {sh.cinemaName} • {sh.screenName} •{" "}
-                          <span className="font-mono text-zinc-300">
-                            {sh.soldSeats} sold
-                          </span>
-                        </p>
+
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/shows/${sh.id}`}
+                            className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1 text-xs text-zinc-200 hover:bg-white/10 transition"
+                          >
+                            <ExternalLink className="h-3 w-3" /> Seats
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={savingShowId === sh.id}
+                            onClick={() => handleSaveShow(sh.id)}
+                            className="inline-flex items-center gap-1 rounded-full border border-sky-400/35 bg-sky-400/15 px-3 py-1 text-xs font-medium text-sky-200 hover:bg-sky-400/25 transition disabled:opacity-50"
+                          >
+                            {savingShowId === sh.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Save className="h-3 w-3" />
+                            )}
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingShowId === sh.id}
+                            onClick={() => handleDeleteShow(sh.id)}
+                            title="Cancel screening"
+                            className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/shows/${sh.id}`}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-zinc-200 hover:bg-white/15 transition"
-                        >
-                          <ExternalLink className="h-3 w-3" /> Seats
-                        </Link>
-                        <button
-                          type="button"
-                          disabled={savingShowId === sh.id}
-                          onClick={() => handleSaveShow(sh.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-sky-400/20 border border-sky-400/40 px-3 py-1 text-xs font-medium text-sky-200 hover:bg-sky-400/30 transition disabled:opacity-50"
-                        >
-                          {savingShowId === sh.id ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : (
-                            <Save className="h-3 w-3" />
-                          )}
-                          Save
-                        </button>
-                        <button
-                          type="button"
-                          disabled={deletingShowId === sh.id}
-                          onClick={() => handleDeleteShow(sh.id)}
-                          title="Cancel screening"
-                          className="inline-flex items-center gap-1 rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/20 transition disabled:opacity-50"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-xs">
+                        <label className="col-span-2 flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
+                          START TIME
+                          <input
+                            type="datetime-local"
+                            value={draft.startTimeLocal}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sh.id]: { ...draft, startTimeLocal: e.target.value },
+                              }))
+                            }
+                            className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
+                          FORMAT
+                          <input
+                            type="text"
+                            value={draft.format}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sh.id]: { ...draft, format: e.target.value },
+                              }))
+                            }
+                            className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
+                          LANG
+                          <input
+                            type="text"
+                            value={draft.language}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sh.id]: { ...draft, language: e.target.value },
+                              }))
+                            }
+                            className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
+                          STD ($)
+                          <input
+                            type="number"
+                            min={1}
+                            value={draft.STANDARD}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sh.id]: { ...draft, STANDARD: Number(e.target.value) },
+                              }))
+                            }
+                            className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
+                          VIP ($)
+                          <input
+                            type="number"
+                            min={1}
+                            value={draft.VIP}
+                            onChange={(e) =>
+                              setDrafts((p) => ({
+                                ...p,
+                                [sh.id]: { ...draft, VIP: Number(e.target.value) },
+                              }))
+                            }
+                            className="cineva-input rounded-lg px-2.5 py-1.5 text-xs"
+                          />
+                        </label>
                       </div>
                     </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-xs">
-                      <label className="col-span-2 flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
-                        START TIME
-                        <input
-                          type="datetime-local"
-                          value={draft.startTimeLocal}
-                          onChange={(e) =>
-                            setDrafts((p) => ({
-                              ...p,
-                              [sh.id]: { ...draft, startTimeLocal: e.target.value },
-                            }))
-                          }
-                          className="rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-xs text-white"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
-                        FORMAT
-                        <input
-                          type="text"
-                          value={draft.format}
-                          onChange={(e) =>
-                            setDrafts((p) => ({
-                              ...p,
-                              [sh.id]: { ...draft, format: e.target.value },
-                            }))
-                          }
-                          className="rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-xs text-white"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
-                        LANG
-                        <input
-                          type="text"
-                          value={draft.language}
-                          onChange={(e) =>
-                            setDrafts((p) => ({
-                              ...p,
-                              [sh.id]: { ...draft, language: e.target.value },
-                            }))
-                          }
-                          className="rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-xs text-white"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
-                        STD ($)
-                        <input
-                          type="number"
-                          min={1}
-                          value={draft.STANDARD}
-                          onChange={(e) =>
-                            setDrafts((p) => ({
-                              ...p,
-                              [sh.id]: { ...draft, STANDARD: Number(e.target.value) },
-                            }))
-                          }
-                          className="rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-xs text-white"
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1 font-mono text-[10px] text-zinc-400">
-                        VIP ($)
-                        <input
-                          type="number"
-                          min={1}
-                          value={draft.VIP}
-                          onChange={(e) =>
-                            setDrafts((p) => ({
-                              ...p,
-                              [sh.id]: { ...draft, VIP: Number(e.target.value) },
-                            }))
-                          }
-                          className="rounded-lg border border-white/15 bg-black/60 px-2 py-1.5 text-xs text-white"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Schedule Screening + Add Screen Forms */}
-        <div className="space-y-6">
           <form
             onSubmit={handleScheduleShow}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3.5"
+            className="cineva-panel h-fit rounded-3xl p-6 space-y-4"
           >
             <h3 className="flex items-center gap-2 font-serif text-xl text-white">
               <CalendarPlus className="h-4 w-4 text-sky-400" />
-              Schedule Screening
+              Quick Schedule Showtime
             </h3>
 
-            <select
-              value={movieId}
-              onChange={(e) => setMovieId(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-xs text-white"
-            >
-              {data.movies.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.title} ({m.durationMinutes}m)
-                </option>
-              ))}
-            </select>
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              Movie
+              <select
+                value={movieId}
+                onChange={(e) => setMovieId(e.target.value)}
+                className="cineva-input mt-1 w-full rounded-xl px-3 py-2.5 text-xs"
+              >
+                {data.movies.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title} ({m.durationMinutes}m)
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <select
-              value={screenId}
-              onChange={(e) => setScreenId(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-xs text-white"
-            >
-              {data.screens.map((sc) => (
-                <option key={sc.id} value={sc.id}>
-                  {sc.cinema.name} — {sc.name} ({sc.seatCount} seats)
-                </option>
-              ))}
-            </select>
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              Preferred Screen
+              <select
+                value={screenId}
+                onChange={(e) => setScreenId(e.target.value)}
+                className="cineva-input mt-1 w-full rounded-xl px-3 py-2.5 text-xs"
+              >
+                {data.screens.map((sc) => (
+                  <option key={sc.id} value={sc.id}>
+                    {sc.cinema.name} — {sc.name} ({sc.seatCount} seats)
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            <input
-              type="datetime-local"
-              required
-              value={startLocal}
-              onChange={(e) => setStartLocal(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              Date &amp; Time
+              <input
+                type="datetime-local"
+                required
+                value={startLocal}
+                onChange={(e) => setStartLocal(e.target.value)}
+                className="cineva-input mt-1 w-full rounded-xl px-3 py-2.5 text-xs"
+              />
+            </label>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <input
                 type="text"
                 required
                 value={format}
                 onChange={(e) => setFormat(e.target.value)}
                 placeholder="Format (IMAX, 2D)"
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+                className="cineva-input rounded-xl px-3 py-2 text-xs"
               />
               <input
                 type="text"
@@ -622,7 +693,7 @@ export function TheaterPortalClient() {
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
                 placeholder="Language"
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+                className="cineva-input rounded-xl px-3 py-2 text-xs"
               />
             </div>
 
@@ -635,7 +706,7 @@ export function TheaterPortalClient() {
                   required
                   value={stdPrice}
                   onChange={(e) => setStdPrice(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
               <label>
@@ -646,7 +717,7 @@ export function TheaterPortalClient() {
                   required
                   value={premPrice}
                   onChange={(e) => setPremPrice(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
               <label>
@@ -657,103 +728,225 @@ export function TheaterPortalClient() {
                   required
                   value={vipPrice}
                   onChange={(e) => setVipPrice(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
             </div>
 
-            {scheduleFeedback && (
-              <div
-                className={`rounded-xl border px-3 py-2 text-xs ${
-                  scheduleFeedback.ok
-                    ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
-                    : "border-rose-500/40 bg-rose-500/10 text-rose-200"
-                }`}
-              >
-                {scheduleFeedback.text}
-              </div>
-            )}
-
             <button
               type="submit"
-              disabled={schedulingShow}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-sky-400 py-2.5 text-xs font-semibold text-black hover:bg-sky-300 transition disabled:opacity-50"
+              disabled={schedulingShow || data.screens.length === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-sky-400 py-3 text-xs font-semibold text-black hover:bg-sky-300 transition disabled:opacity-50"
             >
               {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {schedulingShow ? "Publishing..." : "Publish Showtime"}
             </button>
           </form>
+        </div>
+      )}
 
-          <form
-            onSubmit={handleCreateScreen}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3.5"
-          >
-            <h3 className="flex items-center gap-2 font-serif text-xl text-white">
-              <Plus className="h-4 w-4 text-amber-300" />
-              Add Auditorium Screen
+      {/* TAB 2: Movies & Marketing */}
+      {tab === "movies" && (
+        <div className="space-y-8">
+          <CreateMovieMarketingForm
+            screens={data.screens.map((sc) => ({
+              id: sc.id,
+              name: sc.name,
+              format: sc.format,
+              seatCount: sc.seatCount,
+              cinemaName: sc.cinema.name,
+            }))}
+            endpoint="/api/theater/movies"
+            accent="sky"
+            onCreated={async (msg) => {
+              notifyOk(msg);
+              await loadData();
+            }}
+          />
+
+          <TmdbImporterPanel
+            onImported={() => {
+              notifyOk("Live theatrical release imported.");
+              void loadData();
+            }}
+          />
+
+          <div className="space-y-4">
+            <h3 className="font-serif text-2xl text-white">
+              Catalog Marketing Status ({data.movies.length})
             </h3>
-            <select
-              value={newScreenCinemaId}
-              onChange={(e) => setNewScreenCinemaId(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-xs text-white"
-            >
-              {data.cinemas.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.city})
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              required
-              placeholder="Screen Name (e.g. Hall 4 Laser)"
-              value={newScreenName}
-              onChange={(e) => setNewScreenName(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Format (IMAX, Dolby Atmos, 2D)"
-              value={newScreenFormat}
-              onChange={(e) => setNewScreenFormat(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-zinc-400">
-              <label>
-                ROWS (4-10)
-                <input
-                  type="number"
-                  min={4}
-                  max={10}
-                  value={newScreenRows}
-                  onChange={(e) => setNewScreenRows(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
-                />
-              </label>
-              <label>
-                SEATS/ROW (6-14)
-                <input
-                  type="number"
-                  min={6}
-                  max={14}
-                  value={newScreenCols}
-                  onChange={(e) => setNewScreenCols(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
-                />
-              </label>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {data.movies.map((m) => {
+                const hasTrailer = parseTrailerUrl(m.trailerUrl).kind !== "none";
+                const imdbHref = resolveMovieImdbUrl(m);
+                return (
+                  <div
+                    key={m.id}
+                    className="cineva-panel flex gap-3.5 rounded-2xl p-3.5"
+                  >
+                    <img
+                      src={m.posterUrl}
+                      alt={m.title}
+                      className="h-24 w-16 shrink-0 rounded-xl object-cover bg-zinc-950"
+                    />
+                    <div className="flex flex-1 flex-col justify-between min-w-0">
+                      <div>
+                        <h4 className="font-serif text-base font-semibold text-white truncate">
+                          {m.title}
+                        </h4>
+                        <p className="text-[11px] text-zinc-400 truncate">
+                          {m.director} · {m.rating} · {m.durationMinutes}m
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
+                              hasTrailer
+                                ? "bg-emerald-400/15 text-emerald-300"
+                                : "bg-white/[0.06] text-zinc-500"
+                            }`}
+                          >
+                            <Play className="h-2.5 w-2.5" />
+                            {hasTrailer ? "Trailer Live" : "No Trailer"}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
+                              imdbHref
+                                ? "bg-[#f5c518]/15 text-[#f5c518]"
+                                : "bg-white/[0.06] text-zinc-500"
+                            }`}
+                          >
+                            <Star className="h-2.5 w-2.5" />
+                            {imdbHref ? `IMDb ${m.imdbScore.toFixed(1)}` : "No IMDb"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openMarketingEdit(m)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-1 text-[10px] font-medium text-zinc-200 hover:bg-white/12 transition"
+                        >
+                          <Link2 className="h-2.5 w-2.5" />
+                          Edit Links
+                        </button>
+                        <Link
+                          href={`/movies/${m.slug}`}
+                          className="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:underline"
+                        >
+                          View Page <ExternalLink className="h-2.5 w-2.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <button
-              type="submit"
-              disabled={addingScreen}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 py-2.5 text-xs font-semibold text-white hover:bg-white/20 transition disabled:opacity-50"
-            >
-              {addingScreen && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              {addingScreen ? "Creating Screen..." : "Add Auditorium Screen"}
-            </button>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: Theaters, Screens & New Owners */}
+      {tab === "venues" && (
+        <TheaterSetupPanel
+          role={data.role}
+          cinemas={data.cinemas}
+          screens={data.screens}
+          owners={data.owners}
+          onUpdated={async (msg, newScreenId) => {
+            notifyOk(msg);
+            if (newScreenId) setScreenId(newScreenId);
+            await loadData();
+          }}
+        />
+      )}
+
+      {/* Edit Marketing Links Modal */}
+      {editingMovie && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setEditingMovie(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <form
+            onSubmit={handleSaveMarketing}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border border-white/15 bg-[#0c0c14] p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300">
+                  Update Marketing Links
+                </p>
+                <h3 className="font-serif text-2xl font-semibold text-white">
+                  {editingMovie.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingMovie(null)}
+                className="rounded-full bg-white/10 p-1.5 text-zinc-300 hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              Official Trailer URL
+              <input
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=..."
+                value={editTrailer}
+                onChange={(e) => setEditTrailer(e.target.value)}
+                className="cineva-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-xs"
+              />
+            </label>
+
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              IMDb URL or ID
+              <input
+                type="text"
+                placeholder="https://www.imdb.com/title/tt... or tt1234567"
+                value={editImdb}
+                onChange={(e) => setEditImdb(e.target.value)}
+                className="cineva-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-xs"
+              />
+            </label>
+
+            <label className="block space-y-1 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              IMDb Rating (0–10)
+              <input
+                type="number"
+                step="0.1"
+                min={0}
+                max={10}
+                value={editScore}
+                onChange={(e) => setEditScore(Number(e.target.value))}
+                className="cineva-input mt-1 w-full rounded-xl px-3.5 py-2.5 text-xs"
+              />
+            </label>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingMovie(null)}
+                className="rounded-full border border-white/15 px-4 py-2 text-xs text-zinc-300 hover:bg-white/5"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingMarketing}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-5 py-2 text-xs font-semibold text-black hover:bg-amber-300 disabled:opacity-50"
+              >
+                {savingMarketing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                Save Marketing Kit
+              </button>
+            </div>
           </form>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -79,7 +79,11 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
 
   const filteredShows = useMemo(() => {
     return shows.filter((s) => {
-      if (activeDate && activeDate !== "ALL" && toLocalDateKey(s.startTime) !== activeDate) {
+      if (
+        activeDate &&
+        activeDate !== "ALL" &&
+        toLocalDateKey(s.startTime) !== activeDate
+      ) {
         return false;
       }
       if (selectedFormat !== "All" && s.format !== selectedFormat) return false;
@@ -109,21 +113,25 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
   }, [filteredShows]);
 
   return (
-    <section className="space-y-8">
-      {/* Filter Bar */}
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md space-y-5">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="font-serif text-2xl font-semibold text-white">
-            Select Date & Showtime
-          </h2>
-          <span className="font-mono text-xs text-zinc-400">
-            {filteredShows.length} screening{filteredShows.length === 1 ? "" : "s"} available
+    <section className="space-y-6">
+      <div className="cineva-panel rounded-3xl p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-500">
+              Box Office
+            </p>
+            <h2 className="font-serif text-3xl font-semibold text-white">
+              Select Date & Showtime
+            </h2>
+          </div>
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-zinc-300">
+            {filteredShows.length} screening{filteredShows.length === 1 ? "" : "s"}
           </span>
         </div>
 
         {/* Date Filter */}
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400">
+          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
             <Calendar className="h-3.5 w-3.5" style={{ color: accentColor }} />
             <span>Date</span>
           </div>
@@ -135,9 +143,13 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
                 className={`rounded-xl px-4 py-2 text-xs font-medium transition ${
                   activeDate === "ALL"
                     ? "text-black font-semibold shadow-lg"
-                    : "border border-white/10 bg-black/40 text-zinc-300 hover:border-white/25"
+                    : "border border-white/10 bg-black/35 text-zinc-300 hover:border-white/25"
                 }`}
-                style={activeDate === "ALL" ? { backgroundColor: accentColor } : undefined}
+                style={
+                  activeDate === "ALL"
+                    ? { backgroundColor: accentColor }
+                    : undefined
+                }
               >
                 All Dates
               </button>
@@ -152,7 +164,7 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
                   className={`rounded-xl px-4 py-2 text-xs font-medium transition ${
                     active
                       ? "text-black font-semibold shadow-lg"
-                      : "border border-white/10 bg-black/40 text-zinc-300 hover:border-white/25"
+                      : "border border-white/10 bg-black/35 text-zinc-300 hover:border-white/25"
                   }`}
                   style={active ? { backgroundColor: accentColor } : undefined}
                 >
@@ -163,70 +175,70 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
           </div>
         </div>
 
-        {/* Format & Language Filters */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400">
-              <Monitor className="h-3.5 w-3.5" style={{ color: accentColor }} />
-              <span>Format</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {formats.map((f) => {
-                const active = f === selectedFormat;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    onClick={() => setSelectedFormat(f)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs transition ${
-                      active
-                        ? "bg-white text-black font-semibold"
-                        : "border border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        {/* Format & Language */}
+        {(formats.length > 2 || languages.length > 2) && (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 pt-1">
+            {formats.length > 2 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                  <Monitor className="h-3.5 w-3.5" style={{ color: accentColor }} />
+                  <span>Format</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {formats.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setSelectedFormat(f)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs transition ${
+                        f === selectedFormat
+                          ? "bg-white text-black font-semibold"
+                          : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/10"
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400">
-              <Globe className="h-3.5 w-3.5" style={{ color: accentColor }} />
-              <span>Language</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {languages.map((lang) => {
-                const active = lang === selectedLanguage;
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setSelectedLanguage(lang)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs transition ${
-                      active
-                        ? "bg-white text-black font-semibold"
-                        : "border border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10"
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                );
-              })}
-            </div>
+            {languages.length > 2 && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                  <Globe className="h-3.5 w-3.5" style={{ color: accentColor }} />
+                  <span>Language</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {languages.map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => setSelectedLanguage(lang)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs transition ${
+                        lang === selectedLanguage
+                          ? "bg-white text-black font-semibold"
+                          : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/10"
+                      }`}
+                    >
+                      {lang}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Showtimes grouped by Cinema */}
+      {/* Cinemas & Showtime Buttons */}
       {groupedByCinema.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-10 text-center space-y-2">
-          <p className="font-serif text-xl text-white">
-            No showtimes match this filter
+        <div className="rounded-3xl border border-dashed border-white/15 bg-white/[0.02] p-12 text-center space-y-2">
+          <p className="font-serif text-2xl text-white">
+            No showtimes scheduled yet
           </p>
-          <p className="text-sm text-zinc-400">
-            Try switching format or language to see more screenings.
+          <p className="text-xs text-zinc-400">
+            Theater partners can publish screenings for this film in the Theater Portal.
           </p>
         </div>
       ) : (
@@ -234,16 +246,16 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
           {groupedByCinema.map(({ cinema, shows: cinemaShows }) => (
             <motion.div
               key={cinema.id}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+              className="cineva-panel rounded-3xl p-6"
             >
-              <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                 <div>
-                  <h3 className="font-serif text-xl font-semibold text-white">
+                  <h3 className="font-serif text-2xl font-semibold text-white">
                     {cinema.name}
                   </h3>
-                  <p className="flex items-center gap-1.5 text-xs text-zinc-400">
+                  <p className="flex items-center gap-1.5 text-xs text-zinc-400 mt-0.5">
                     <MapPin className="h-3.5 w-3.5" style={{ color: accentColor }} />
                     {cinema.city} — {cinema.address}
                   </p>
@@ -255,10 +267,10 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
                   <Link
                     key={show.id}
                     href={`/shows/${show.id}`}
-                    className="group relative flex flex-col justify-between rounded-xl border border-white/15 bg-black/50 p-4 transition hover:border-white/40 hover:bg-white/[0.06]"
+                    className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-black/45 p-4 transition hover:border-white/30 hover:bg-white/[0.06] hover:-translate-y-0.5"
                   >
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-xl font-semibold text-white group-hover:text-amber-300 transition">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono text-xl font-semibold text-white">
                         {formatShowTime(show.startTime)}
                       </span>
                       <span
@@ -271,21 +283,21 @@ export function ShowtimePicker({ shows, accentColor }: ShowtimePickerProps) {
 
                     <div className="mt-3 flex items-center justify-between text-xs text-zinc-400">
                       <span className="truncate">{show.screen.name}</span>
-                      <span className="font-mono text-zinc-300">
+                      <span className="font-mono text-[11px] text-zinc-300">
                         {show.language}
                       </span>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                      <span className="text-zinc-400">
+                    <div className="mt-3 pt-2.5 border-t border-white/[0.08] flex items-center justify-between text-xs">
+                      <span className="text-zinc-400 font-mono text-[11px]">
                         From {formatCents(getMinPriceCents(show.priceTiers))}
                       </span>
                       <span
-                        className="flex items-center gap-1 font-medium group-hover:translate-x-0.5 transition-transform"
+                        className="inline-flex items-center gap-1 font-medium group-hover:translate-x-0.5 transition-transform"
                         style={{ color: accentColor }}
                       >
                         <Sparkles className="h-3 w-3" />
-                        Select Seats
+                        Seats
                       </span>
                     </div>
                   </Link>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTheaterOwnerSession } from "@/lib/admin-auth";
+import { invalidateAllCatalogCaches } from "@/lib/db";
 import { syncLiveNowPlaying } from "@/lib/live-movies";
 import { tmdbSyncSchema } from "@/lib/validation";
 
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
         guard.role === "ADMIN" ? undefined : guard.managedCinemaIds,
     });
 
+    invalidateAllCatalogCaches();
     return NextResponse.json({
       provider: res.provider,
       importedCount: res.imported.length,

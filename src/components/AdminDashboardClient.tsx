@@ -3,16 +3,22 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   BarChart3,
+  Building2,
   CalendarPlus,
   DollarSign,
+  ExternalLink,
   Film,
   Loader2,
-  Plus,
+  Play,
   Save,
+  Star,
   Ticket,
   Users,
 } from "lucide-react";
 import { formatCents, formatShowDate, formatShowTime } from "@/lib/format";
+import { parseTrailerUrl, resolveMovieImdbUrl } from "@/lib/media-links";
+import { CreateMovieMarketingForm } from "./CreateMovieMarketingForm";
+import { TheaterSetupPanel } from "./TheaterSetupPanel";
 import { TmdbImporterPanel } from "./TmdbImporterPanel";
 
 interface OverviewData {
@@ -29,6 +35,7 @@ interface OverviewData {
       tickets: number;
     }>;
   };
+  cinemas: Array<{ id: string; name: string; city: string; address: string }>;
   movies: Array<{
     id: string;
     slug: string;
@@ -37,10 +44,15 @@ interface OverviewData {
     rating: string;
     durationMinutes: number;
     accentColor: string;
+    posterUrl: string;
+    trailerUrl: string;
+    imdbUrl?: string | null;
+    imdbScore: number;
     featured: boolean;
   }>;
   screens: Array<{
     id: string;
+    cinemaId: string;
     name: string;
     format: string;
     cinema: { name: string; city: string };
@@ -68,20 +80,11 @@ function toLocalDatetimeInput(d: Date): string {
 export function AdminDashboardClient() {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"analytics" | "movies" | "shows">("analytics");
+  const [tab, setTab] = useState<"analytics" | "movies" | "shows" | "venues">(
+    "analytics"
+  );
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [schedulingShow, setSchedulingShow] = useState(false);
-
-  // New Movie Form
-  const [mTitle, setMTitle] = useState("");
-  const [mTagline, setMTagline] = useState("");
-  const [mSynopsis, setMSynopsis] = useState("");
-  const [mDirector, setMDirector] = useState("");
-  const [mGenres, setMGenres] = useState("Drama, Sci-Fi");
-  const [mMoods, setMMoods] = useState("atmospheric, visual");
-  const [mDuration, setMDuration] = useState(128);
-  const [mRating, setMRating] = useState("PG-13");
-  const [mAccent, setMAccent] = useState("#E59A3C");
 
   // New Show Form
   const [sMovieId, setSMovieId] = useState("");
@@ -97,7 +100,6 @@ export function AdminDashboardClient() {
   const [sPremium, setSPremium] = useState(24);
   const [sVip, setSVip] = useState(34);
 
-  // Inline show price edits
   const [priceDrafts, setPriceDrafts] = useState<
     Record<string, { STANDARD: number; PREMIUM: number; VIP: number }>
   >({});
@@ -142,59 +144,12 @@ export function AdminDashboardClient() {
     return () => clearTimeout(id);
   }, [loadOverview]);
 
-  const handleCreateMovie = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatusMessage(null);
-    const res = await fetch("/api/admin/movies", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: mTitle,
-        tagline: mTagline,
-        synopsis: mSynopsis,
-        director: mDirector,
-        cast: ["Ensemble Cast"],
-        genres: mGenres
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        moodTags: mMoods
-          .split(",")
-          .map((s) => s.trim().toLowerCase())
-          .filter(Boolean),
-        durationMinutes: Number(mDuration),
-        rating: mRating,
-        accentColor: mAccent,
-        secondaryColor: "#141424",
-        featured: true,
-      }),
-    });
-    if (res.ok) {
-      setMTitle("");
-      setMTagline("");
-      setMSynopsis("");
-      setMDirector("");
-      setStatusMessage("Movie published to catalog.");
-      await loadOverview();
-    } else {
-      const err = await res.json().catch(() => ({}));
-      setStatusMessage(err.error || "Failed to create movie.");
-    }
-  };
-
   const handleCreateShow = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
     const parsedDate = new Date(sDateTime);
     if (!sDateTime || Number.isNaN(parsedDate.getTime())) {
       setStatusMessage("Please select a valid date and time.");
-      return;
-    }
-    const stdCents = Math.round((Number(sStandard) || 0) * 100);
-    const premCents = Math.round((Number(sPremium) || 0) * 100);
-    const vipCents = Math.round((Number(sVip) || 0) * 100);
-    if (stdCents < 100 || premCents < 100 || vipCents < 100) {
-      setStatusMessage("Ticket prices must be at least $1.00.");
       return;
     }
 
@@ -210,9 +165,9 @@ export function AdminDashboardClient() {
           format: sFormat.trim() || "IMAX",
           language: sLanguage.trim() || "English",
           priceTiers: {
-            STANDARD: stdCents,
-            PREMIUM: premCents,
-            VIP: vipCents,
+            STANDARD: Math.max(100, Math.round((Number(sStandard) || 1) * 100)),
+            PREMIUM: Math.max(100, Math.round((Number(sPremium) || 1) * 100)),
+            VIP: Math.max(100, Math.round((Number(sVip) || 1) * 100)),
           },
         }),
       });
@@ -223,8 +178,6 @@ export function AdminDashboardClient() {
         const err = await res.json().catch(() => ({}));
         setStatusMessage(err.error || "Failed to schedule showtime.");
       }
-    } catch {
-      setStatusMessage("Network error while scheduling showtime.");
     } finally {
       setSchedulingShow(false);
     }
@@ -254,16 +207,16 @@ export function AdminDashboardClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-32 text-zinc-400 gap-2">
+      <div className="flex items-center justify-center py-32 text-zinc-400 gap-2 text-sm">
         <Loader2 className="h-5 w-5 animate-spin text-amber-400" />
-        Loading studio dashboard...
+        Loading studio console...
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="rounded-2xl border border-white/10 p-8 text-center text-zinc-400">
+      <div className="cineva-panel rounded-2xl p-8 text-center text-zinc-400">
         Unable to load admin data.
       </div>
     );
@@ -277,13 +230,14 @@ export function AdminDashboardClient() {
   return (
     <div className="space-y-8">
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-4">
+        <div className="flex flex-wrap gap-2">
           {(
             [
               ["analytics", "Sales Analytics", BarChart3],
-              ["movies", "Movies Catalog", Film],
+              ["movies", "Movies & Marketing", Film],
               ["shows", "Shows & Pricing", CalendarPlus],
+              ["venues", "Theaters & Owners", Building2],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -292,8 +246,8 @@ export function AdminDashboardClient() {
               onClick={() => setTab(id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition ${
                 tab === id
-                  ? "bg-amber-400 text-black font-semibold"
-                  : "border border-white/15 bg-white/5 text-zinc-300 hover:bg-white/10"
+                  ? "bg-amber-400 text-black font-semibold shadow-lg shadow-amber-500/20"
+                  : "border border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.08] hover:text-white"
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -311,49 +265,49 @@ export function AdminDashboardClient() {
 
       {tab === "analytics" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>TOTAL REVENUE</span>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="cineva-panel rounded-2xl p-5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                <span>Total Revenue</span>
                 <DollarSign className="h-4 w-4 text-amber-300" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-bold text-white">
+              <div className="mt-2 font-mono text-3xl font-semibold text-white">
                 {formatCents(data.analytics.totalRevenueCents)}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>CONFIRMED BOOKINGS</span>
+            <div className="cineva-panel rounded-2xl p-5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                <span>Confirmed Orders</span>
                 <Ticket className="h-4 w-4 text-emerald-400" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-bold text-white">
+              <div className="mt-2 font-mono text-3xl font-semibold text-white">
                 {data.analytics.confirmedBookingsCount}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>TICKETS ISSUED</span>
+            <div className="cineva-panel rounded-2xl p-5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                <span>Tickets Issued</span>
                 <Users className="h-4 w-4 text-sky-400" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-bold text-white">
+              <div className="mt-2 font-mono text-3xl font-semibold text-white">
                 {data.analytics.confirmedSeatsCount}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-              <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>ACTIVE SEAT HOLDS</span>
+            <div className="cineva-panel rounded-2xl p-5">
+              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+                <span>Active Holds</span>
                 <BarChart3 className="h-4 w-4 text-purple-400" />
               </div>
-              <div className="mt-2 font-mono text-3xl font-bold text-white">
+              <div className="mt-2 font-mono text-3xl font-semibold text-white">
                 {data.analytics.activeHoldsCount}
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-4">
+          <div className="cineva-panel rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-2xl text-white">
               Box Office Revenue by Film
             </h2>
@@ -364,14 +318,14 @@ export function AdminDashboardClient() {
             ) : (
               <div className="space-y-3">
                 {data.analytics.revenueByMovie.map((row) => (
-                  <div key={row.movieId} className="space-y-1">
+                  <div key={row.movieId} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-white">{row.title}</span>
                       <span className="font-mono text-zinc-300">
                         {formatCents(row.revenueCents)} ({row.tickets} tickets)
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -390,124 +344,82 @@ export function AdminDashboardClient() {
 
       {tab === "movies" && (
         <div className="space-y-8">
+          <CreateMovieMarketingForm
+            screens={data.screens.map((sc) => ({
+              id: sc.id,
+              name: sc.name,
+              format: sc.format,
+              seatCount: sc._count.seats,
+              cinemaName: sc.cinema.name,
+            }))}
+            endpoint="/api/theater/movies"
+            accent="amber"
+            onCreated={async (msg) => {
+              setStatusMessage(msg);
+              await loadOverview();
+            }}
+          />
+
           <TmdbImporterPanel onImported={() => void loadOverview()} />
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
-          <div className="space-y-3">
+
+          <div className="space-y-4">
             <h2 className="font-serif text-2xl text-white">
               Active Film Catalog ({data.movies.length})
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {data.movies.map((m) => (
-                <div
-                  key={m.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex items-center justify-between"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: m.accentColor }}
-                      />
-                      <h3 className="font-serif text-lg text-white">{m.title}</h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {data.movies.map((m) => {
+                const hasTrailer = parseTrailerUrl(m.trailerUrl).kind !== "none";
+                const imdbHref = resolveMovieImdbUrl(m);
+                return (
+                  <div
+                    key={m.id}
+                    className="cineva-panel flex gap-3.5 rounded-2xl p-3.5"
+                  >
+                    <img
+                      src={m.posterUrl}
+                      alt={m.title}
+                      className="h-20 w-14 shrink-0 rounded-lg object-cover bg-zinc-950"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-serif text-base font-semibold text-white truncate">
+                          {m.title}
+                        </h3>
+                        {m.featured && (
+                          <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[9px] text-amber-300 shrink-0">
+                            Hero
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-zinc-400 truncate">
+                        {m.director} · {m.rating} · {m.durationMinutes}m
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-2 text-[10px] font-mono">
+                        <span className={hasTrailer ? "text-emerald-300 inline-flex items-center gap-1" : "text-zinc-500"}>
+                          <Play className="h-2.5 w-2.5" />
+                          {hasTrailer ? "Trailer" : "No trailer"}
+                        </span>
+                        {imdbHref ? (
+                          <a
+                            href={imdbHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[#f5c518] hover:underline"
+                          >
+                            <Star className="h-2.5 w-2.5" />
+                            IMDb {m.imdbScore.toFixed(1)}
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        ) : (
+                          <span className="text-zinc-500">IMDb {m.imdbScore.toFixed(1)}</span>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-xs text-zinc-400">
-                      {m.director} • {m.rating} • {m.durationMinutes}m
-                    </p>
                   </div>
-                  {m.featured && (
-                    <span className="rounded-full bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] text-amber-300">
-                      Featured
-                    </span>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
-
-          <form
-            onSubmit={handleCreateMovie}
-            className="h-fit rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3.5"
-          >
-            <h3 className="flex items-center gap-2 font-serif text-xl text-white">
-              <Plus className="h-4 w-4 text-amber-300" />
-              Add New Film
-            </h3>
-            <input
-              type="text"
-              required
-              placeholder="Title"
-              value={mTitle}
-              onChange={(e) => setMTitle(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Tagline"
-              value={mTagline}
-              onChange={(e) => setMTagline(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <textarea
-              required
-              rows={3}
-              placeholder="Synopsis"
-              value={mSynopsis}
-              onChange={(e) => setMSynopsis(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Director"
-              value={mDirector}
-              onChange={(e) => setMDirector(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-            />
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                placeholder="Genres (comma)"
-                value={mGenres}
-                onChange={(e) => setMGenres(e.target.value)}
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="text"
-                placeholder="Moods (comma)"
-                value={mMoods}
-                onChange={(e) => setMMoods(e.target.value)}
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <input
-                type="number"
-                value={mDuration}
-                onChange={(e) => setMDuration(Number(e.target.value))}
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="text"
-                value={mRating}
-                onChange={(e) => setMRating(e.target.value)}
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
-              />
-              <input
-                type="color"
-                value={mAccent}
-                onChange={(e) => setMAccent(e.target.value)}
-                className="h-9 w-full rounded-xl border border-white/15 bg-black/50 p-1"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-full bg-amber-400 py-2.5 text-xs font-semibold text-black hover:bg-amber-300 transition"
-            >
-              Create Movie
-            </button>
-          </form>
-        </div>
         </div>
       )}
 
@@ -515,7 +427,7 @@ export function AdminDashboardClient() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
           <div className="space-y-3">
             <h2 className="font-serif text-2xl text-white">
-              Showtimes & Tier Pricing (USD)
+              Showtimes &amp; Tier Pricing (USD)
             </h2>
             <div className="space-y-2.5">
               {data.shows.map((sh) => {
@@ -527,15 +439,15 @@ export function AdminDashboardClient() {
                 return (
                   <div
                     key={sh.id}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="cineva-panel rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
                       <div className="font-serif text-lg text-white">
                         {sh.movie.title}
                       </div>
                       <div className="text-xs text-zinc-400">
-                        {sh.screen.cinema.name} • {sh.screen.name} •{" "}
-                        {formatShowDate(sh.startTime)} {formatShowTime(sh.startTime)} •{" "}
+                        {sh.screen.cinema.name} · {sh.screen.name} ·{" "}
+                        {formatShowDate(sh.startTime)} {formatShowTime(sh.startTime)} ·{" "}
                         {sh.format} ({sh._count.bookingSeats} sold)
                       </div>
                     </div>
@@ -557,7 +469,7 @@ export function AdminDashboardClient() {
                                 },
                               }))
                             }
-                            className="w-14 rounded-lg border border-white/15 bg-black/60 px-2 py-1 text-white"
+                            className="cineva-input w-14 rounded-lg px-2 py-1 text-xs"
                           />
                         </label>
                       ))}
@@ -577,7 +489,7 @@ export function AdminDashboardClient() {
 
           <form
             onSubmit={handleCreateShow}
-            className="h-fit rounded-2xl border border-white/10 bg-white/[0.03] p-6 space-y-3.5"
+            className="cineva-panel h-fit rounded-3xl p-6 space-y-3.5"
           >
             <h3 className="flex items-center gap-2 font-serif text-xl text-white">
               <CalendarPlus className="h-4 w-4 text-amber-300" />
@@ -586,7 +498,7 @@ export function AdminDashboardClient() {
             <select
               value={sMovieId}
               onChange={(e) => setSMovieId(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-xs text-white"
+              className="cineva-input w-full rounded-xl px-3 py-2.5 text-xs"
             >
               {data.movies.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -597,7 +509,7 @@ export function AdminDashboardClient() {
             <select
               value={sScreenId}
               onChange={(e) => setSScreenId(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/70 px-3 py-2 text-xs text-white"
+              className="cineva-input w-full rounded-xl px-3 py-2.5 text-xs"
             >
               {data.screens.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -609,7 +521,7 @@ export function AdminDashboardClient() {
               type="datetime-local"
               value={sDateTime}
               onChange={(e) => setSDateTime(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+              className="cineva-input w-full rounded-xl px-3 py-2.5 text-xs"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -617,14 +529,14 @@ export function AdminDashboardClient() {
                 value={sFormat}
                 onChange={(e) => setSFormat(e.target.value)}
                 placeholder="Format"
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+                className="cineva-input rounded-xl px-3 py-2 text-xs"
               />
               <input
                 type="text"
                 value={sLanguage}
                 onChange={(e) => setSLanguage(e.target.value)}
                 placeholder="Language"
-                className="rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white"
+                className="cineva-input rounded-xl px-3 py-2 text-xs"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 text-[10px] font-mono text-zinc-400">
@@ -636,7 +548,7 @@ export function AdminDashboardClient() {
                   required
                   value={sStandard}
                   onChange={(e) => setSStandard(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
               <label>
@@ -647,7 +559,7 @@ export function AdminDashboardClient() {
                   required
                   value={sPremium}
                   onChange={(e) => setSPremium(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
               <label>
@@ -658,20 +570,39 @@ export function AdminDashboardClient() {
                   required
                   value={sVip}
                   onChange={(e) => setSVip(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white"
+                  className="cineva-input mt-1 w-full rounded-lg px-2 py-1.5 text-xs"
                 />
               </label>
             </div>
             <button
               type="submit"
               disabled={schedulingShow}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 py-2.5 text-xs font-semibold text-black hover:bg-amber-300 transition disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-amber-400 py-3 text-xs font-semibold text-black hover:bg-amber-300 transition disabled:opacity-50"
             >
               {schedulingShow && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {schedulingShow ? "Publishing..." : "Publish Showtime"}
             </button>
           </form>
         </div>
+      )}
+
+      {tab === "venues" && (
+        <TheaterSetupPanel
+          role="ADMIN"
+          cinemas={data.cinemas}
+          screens={data.screens.map((sc) => ({
+            id: sc.id,
+            cinemaId: sc.cinemaId,
+            name: sc.name,
+            format: sc.format,
+            seatCount: sc._count.seats,
+            cinema: { name: sc.cinema.name },
+          }))}
+          onUpdated={async (msg) => {
+            setStatusMessage(msg);
+            await loadOverview();
+          }}
+        />
       )}
     </div>
   );

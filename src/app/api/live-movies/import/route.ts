@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireTheaterOwnerSession } from "@/lib/admin-auth";
+import { invalidateAllCatalogCaches } from "@/lib/db";
 import { importLiveMovieToFirestore } from "@/lib/live-movies";
 
 const importSchema = z.object({
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
         guard.role === "ADMIN" ? undefined : guard.managedCinemaIds,
     });
 
+    invalidateAllCatalogCaches();
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     console.error("POST /api/live-movies/import error:", err);

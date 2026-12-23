@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-auth";
 import {
+  getScreenSeatCapacity,
   listAllShows,
   listCinemasMap,
   listMovies,
@@ -26,7 +27,6 @@ export async function GET() {
       allShows,
       bookingsSnap,
       holdsSnap,
-      seatsSnap,
     ] = await Promise.all([
       listMovies(),
       listScreensMap(),
@@ -34,17 +34,10 @@ export async function GET() {
       listAllShows(),
       db.collection(COLLECTIONS.bookings).where("status", "==", "CONFIRMED").get(),
       db.collection(COLLECTIONS.seatHolds).get(),
-      db.collection(COLLECTIONS.seats).get(),
     ]);
 
     const moviesMap = new Map(movies.map((m) => [m.id, m]));
     const showsMap = new Map(allShows.map((s) => [s.id, s]));
-
-    const seatCountByScreen = new Map<string, number>();
-    for (const d of seatsSnap.docs) {
-      const s = d.data() as { screenId: string };
-      seatCountByScreen.set(s.screenId, (seatCountByScreen.get(s.screenId) ?? 0) + 1);
-    }
 
     const confirmedBookings = bookingsSnap.docs.map((d) => d.data() as BookingDoc);
     const activeHoldsCount = holdsSnap.docs.filter(
@@ -98,7 +91,7 @@ export async function GET() {
     const screens = Array.from(screensMap.values()).map((sc) => ({
       ...sc,
       cinema: cinemasMap.get(sc.cinemaId)!,
-      _count: { seats: seatCountByScreen.get(sc.id) ?? 0 },
+      _count: { seats: getScreenSeatCapacity(sc) },
     }));
 
     const shows = allShows
@@ -131,6 +124,7 @@ export async function GET() {
         activeHoldsCount,
         revenueByMovie,
       },
+      cinemas: Array.from(cinemasMap.values()),
       movies,
       screens,
       shows,

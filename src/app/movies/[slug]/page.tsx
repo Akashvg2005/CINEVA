@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Clock, Film, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  ExternalLink,
+  Film,
+  Star,
+} from "lucide-react";
 import {
   getMovieBySlug,
   listCinemasMap,
@@ -9,7 +16,7 @@ import {
   listUpcomingShowsForMovie,
 } from "@/lib/db";
 import { formatRuntime } from "@/lib/format";
-import { buildSpoilerFreeSummary } from "@/lib/review-summary";
+import { resolveMovieImdbUrl } from "@/lib/media-links";
 import { ShowtimePicker, type ShowDTO } from "@/components/ShowtimePicker";
 import { MovieReviewsSection } from "@/components/MovieReviewsSection";
 import { MovieTrailerButton } from "@/components/MovieTrailerModalButton";
@@ -35,10 +42,12 @@ export default async function MovieDetailPage({
     listReviewsForMovie(movie.id),
   ]);
 
-  const shows: ShowDTO[] = rawShows.map((s) => {
-      const screen = screensMap.get(s.screenId)!;
-      const cinema = cinemasMap.get(screen.cinemaId)!;
-      return {
+  const shows: ShowDTO[] = rawShows.flatMap((s) => {
+    const screen = screensMap.get(s.screenId);
+    const cinema = screen ? cinemasMap.get(screen.cinemaId) : undefined;
+    if (!screen || !cinema) return [];
+    return [
+      {
         id: s.id,
         startTime: s.startTime,
         format: s.format,
@@ -48,54 +57,62 @@ export default async function MovieDetailPage({
           id: screen.id,
           name: screen.name,
           format: screen.format,
-          cinema,
+          cinema: {
+            id: cinema.id,
+            name: cinema.name,
+            city: cinema.city,
+            address: cinema.address,
+          },
         },
-      };
-    });
+      },
+    ];
+  });
 
+  const imdbHref = resolveMovieImdbUrl(movie);
+
+  // Instant deterministic fallback so SSR never stalls waiting on external LLM APIs
   const summary =
     movie.spoilerFreeSummary ||
-    (await buildSpoilerFreeSummary({
-      movieTitle: movie.title,
-      director: movie.director,
-      genres: movie.genres,
-      moodTags: movie.moodTags,
-      reviews,
-    }));
+    `Audience spotlight: ${movie.title}, directed by ${movie.director}, is praised for its ${movie.moodTags
+      .slice(0, 2)
+      .join(" and ") || "cinematic"} tone. Best experienced on a large laser screen with immersive sound.`;
 
   return (
-    <div className="relative min-h-screen bg-[#060609] pb-24">
-      <div className="relative overflow-hidden pt-24 pb-14">
+    <div className="relative min-h-screen bg-[#07070a] pb-24">
+      {/* Cinematic Backdrop Header */}
+      <div className="relative overflow-hidden pt-24 pb-16">
         <div className="absolute inset-0 z-0">
           <img
             src={movie.backdropUrl}
             alt={movie.title}
             fetchPriority="high"
-            className="h-full w-full object-cover opacity-45 blur-[2px] scale-105"
+            className="h-full w-full object-cover opacity-55 scale-[1.03]"
           />
           <div
             className="absolute inset-0"
             style={{
-              background: `linear-gradient(180deg, rgba(6,6,9,0.55) 0%, ${movie.secondaryColor}44 45%, #060609 100%)`,
+              background: `linear-gradient(180deg, rgba(7,7,10,0.45) 0%, ${movie.secondaryColor}40 42%, #07070a 100%)`,
             }}
           />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07070a]/90 via-[#07070a]/55 to-transparent" />
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-4 py-1.5 text-xs text-zinc-300 backdrop-blur-md hover:bg-white/10 transition mb-8"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-4 py-1.5 text-xs text-zinc-200 backdrop-blur-md hover:bg-white/10 transition mb-8"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Program
           </Link>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[280px_1fr] items-end">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[270px_1fr] items-end">
+            {/* Poster Frame */}
             <div
-              className="mx-auto w-[220px] sm:w-[260px] lg:w-full overflow-hidden rounded-2xl border bg-zinc-950 shadow-2xl"
+              className="mx-auto w-[220px] sm:w-[250px] lg:w-full overflow-hidden rounded-2xl border bg-zinc-950 shadow-2xl"
               style={{
                 borderColor: `${movie.accentColor}66`,
-                boxShadow: `0 25px 70px -15px ${movie.accentColor}55`,
+                boxShadow: `0 28px 70px -20px ${movie.accentColor}55`,
               }}
             >
               <img
@@ -105,80 +122,112 @@ export default async function MovieDetailPage({
               />
             </div>
 
+            {/* Movie Details & Marketing Actions */}
             <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-3 text-xs font-mono uppercase tracking-widest">
+              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.16em]">
                 <span
                   className="rounded-full px-3 py-1 font-semibold text-black"
                   style={{ backgroundColor: movie.accentColor }}
                 >
                   Now Showing
                 </span>
-                <span className="rounded-full border border-white/20 px-2.5 py-1 text-zinc-200">
+                <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-1 text-zinc-200">
                   {movie.rating}
                 </span>
-                <span className="flex items-center gap-1 text-zinc-300">
-                  <Clock className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-zinc-200">
+                  <Clock className="h-3 w-3 text-zinc-400" />
                   {formatRuntime(movie.durationMinutes)}
                 </span>
-                <span className="flex items-center gap-1 text-amber-300">
-                  <Star className="h-3.5 w-3.5 fill-amber-300" />
-                  {movie.imdbScore.toFixed(1)}
+                {movie.releaseDate && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-zinc-300">
+                    <Calendar className="h-3 w-3 text-zinc-400" />
+                    {movie.releaseDate.slice(0, 10)}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#f5c518]/35 bg-[#f5c518]/12 px-2.5 py-1 text-[#f5c518]">
+                  <Star className="h-3 w-3 fill-[#f5c518]" />
+                  {movie.imdbScore.toFixed(1)} / 10
                 </span>
               </div>
 
-              <h1 className="font-serif text-4xl font-semibold text-white sm:text-6xl">
+              <h1 className="font-serif text-4xl font-semibold text-white sm:text-6xl leading-[1.02]">
                 {movie.title}
               </h1>
 
-              <p className="text-lg font-medium" style={{ color: movie.accentColor }}>
+              <p
+                className="text-lg font-medium tracking-wide"
+                style={{ color: movie.accentColor }}
+              >
                 {movie.tagline}
               </p>
 
-              <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-zinc-300">
+              <p className="max-w-3xl text-sm leading-relaxed text-zinc-300 sm:text-[15px]">
                 {movie.synopsis}
               </p>
 
-              <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2 text-xs">
+              <div className="flex flex-wrap gap-x-8 gap-y-3 pt-1 text-xs">
                 <div>
-                  <span className="font-mono uppercase tracking-wider text-zinc-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                     Director
                   </span>
-                  <p className="mt-1 text-sm font-medium text-white">
+                  <p className="mt-0.5 text-sm font-medium text-white">
                     {movie.director}
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono uppercase tracking-wider text-zinc-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">
                     Starring
                   </span>
-                  <p className="mt-1 text-sm text-zinc-200">
+                  <p className="mt-0.5 text-sm text-zinc-200">
                     {movie.cast.join(", ")}
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 {movie.genres.map((g) => (
                   <span
                     key={g}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-zinc-300"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[11px] text-zinc-200"
                   >
                     <Film className="h-3 w-3" style={{ color: movie.accentColor }} />
                     {g}
                   </span>
                 ))}
+              </div>
+
+              {/* Marketing & Discovery Action Bar */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <MovieTrailerButton
                   trailerUrl={movie.trailerUrl}
                   movieTitle={movie.title}
                   accentColor={movie.accentColor}
+                  variant="hero"
+                  label="Watch Official Trailer"
                 />
+
+                {imdbHref && (
+                  <a
+                    href={imdbHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#f5c518]/45 bg-[#f5c518]/15 px-6 py-3.5 text-sm font-semibold text-[#f5c518] backdrop-blur-md hover:bg-[#f5c518]/25 transition"
+                  >
+                    <span className="rounded bg-[#f5c518] px-1.5 py-0.5 font-mono text-[10px] font-bold text-black leading-none">
+                      IMDb
+                    </span>
+                    <span>{movie.imdbScore.toFixed(1)} · View Page</span>
+                    <ExternalLink className="h-3.5 w-3.5 opacity-80" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-6">
+      {/* Showtimes & Reviews */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-4">
         <ShowtimePicker shows={shows} accentColor={movie.accentColor} />
         <MovieReviewsSection
           slug={movie.slug}

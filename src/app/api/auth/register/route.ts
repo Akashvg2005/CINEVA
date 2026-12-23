@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { generateAuditoriumSeats } from "@/lib/catalog-data";
 import {
   getUserByEmail,
+  invalidateCinemasCache,
+  invalidateScreensCache,
   type CinemaDoc,
   type ScreenDoc,
   type SeatDoc,
@@ -88,6 +90,7 @@ export async function POST(request: Request) {
         cinemaId,
         name: "Main House 4K",
         format: "2D",
+        seatCount: generatedSeats.length,
         seatLayout: {
           rows,
           columns: cols,
@@ -110,6 +113,8 @@ export async function POST(request: Request) {
         batch.set(db.collection(COLLECTIONS.seats).doc(seatDoc.id), seatDoc);
       }
       await batch.commit();
+      invalidateCinemasCache();
+      invalidateScreensCache();
       managedCinemaIds.push(cinemaId);
     }
 

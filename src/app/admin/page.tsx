@@ -32,12 +32,16 @@ export default async function AdminPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-24 sm:px-6 space-y-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.28em] text-amber-300">
+        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-amber-300">
           CINEVA Operations
         </p>
-        <h1 className="mt-1 font-serif text-4xl font-semibold text-white">
-          Studio & Box Office Console
+        <h1 className="mt-1 font-serif text-4xl font-semibold text-white sm:text-5xl">
+          Studio &amp; Box Office Console
         </h1>
+        <p className="mt-1.5 text-sm text-zinc-400">
+          Track revenue, manage catalog marketing kits, schedule screenings, and
+          onboard new theaters and owners.
+        </p>
       </div>
       <AdminDashboardClient />
     </div>

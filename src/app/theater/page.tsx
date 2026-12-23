@@ -35,12 +35,16 @@ export default async function TheaterPortalPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 pt-28 pb-24 sm:px-6 space-y-8">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.28em] text-sky-300">
-          CINEVA Theater Partner Portal
+        <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-sky-300">
+          CINEVA Theater Partner Studio
         </p>
-        <h1 className="mt-1 font-serif text-4xl font-semibold text-white">
-          Manage Screenings, Screens & Timings
+        <h1 className="mt-1 font-serif text-4xl font-semibold text-white sm:text-5xl">
+          Theaters, Movies &amp; Screenings
         </h1>
+        <p className="mt-1.5 text-sm text-zinc-400">
+          Publish films with Trailer &amp; IMDb marketing kits, assign them to
+          preferred screens, and provision new theaters or owners.
+        </p>
       </div>
       <TheaterPortalClient />
     </div>

@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-auth";
 import {
   getMovieById,
+  invalidateShowsCache,
   listCinemasMap,
   listScreensMap,
   type ShowDoc,
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
 
     const db = getFirestoreDb();
     await db.collection(COLLECTIONS.shows).doc(id).set(show);
+    invalidateShowsCache();
     revalidatePath(`/movies/${movie.slug}`);
 
     const cinema = cinemasMap.get(screen.cinemaId);
@@ -107,6 +109,7 @@ export async function PATCH(request: Request) {
     const db = getFirestoreDb();
     const ref = db.collection(COLLECTIONS.shows).doc(parsed.data.showId);
     await ref.update({ priceTiers: parsed.data.priceTiers });
+    invalidateShowsCache();
     const updated = (await ref.get()).data();
 
     return NextResponse.json({ show: updated });

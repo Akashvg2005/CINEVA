@@ -3,19 +3,27 @@
 import { useEffect, useMemo, useState } from "react";
 import { HeroTrailer, type MovieDTO } from "./HeroTrailer";
 import { PosterCarousel } from "./PosterCarousel";
-import { MoodRecommendations } from "./MoodRecommendations";
+import {
+  MoodRecommendations,
+  type RecommendationItem,
+} from "./MoodRecommendations";
 
-export function HomeShowcase({ movies }: { movies: MovieDTO[] }) {
+export function HomeShowcase({
+  movies,
+  initialRecommendations = [],
+}: {
+  movies: MovieDTO[];
+  initialRecommendations?: RecommendationItem[];
+}) {
   const featuredMovies = useMemo(() => {
     const f = movies.filter((m) => m.featured);
-    return f.length > 0 ? f : movies.slice(0, 4);
+    return f.length > 0 ? f.slice(0, 6) : movies.slice(0, 5);
   }, [movies]);
 
   const [heroIndex, setHeroIndex] = useState(0);
   const [hoveredMovie, setHoveredMovie] = useState<MovieDTO | null>(null);
 
-  const ambientMovie =
-    hoveredMovie ?? featuredMovies[heroIndex] ?? movies[0];
+  const ambientMovie = hoveredMovie ?? featuredMovies[heroIndex] ?? movies[0];
 
   useEffect(() => {
     if (!ambientMovie) return;
@@ -45,7 +53,7 @@ export function HomeShowcase({ movies }: { movies: MovieDTO[] }) {
       className="relative transition-colors duration-700"
       style={{
         backgroundImage: ambientMovie
-          ? `radial-gradient(ellipse 80% 40% at 50% 0%, ${ambientMovie.secondaryColor}44, transparent 70%)`
+          ? `radial-gradient(ellipse 80% 42% at 50% 0%, ${ambientMovie.secondaryColor}33, transparent 70%)`
           : undefined,
       }}
     >
@@ -66,7 +74,7 @@ export function HomeShowcase({ movies }: { movies: MovieDTO[] }) {
           if (fIdx !== -1) setHeroIndex(fIdx);
         }}
       />
-      <MoodRecommendations />
+      <MoodRecommendations initialItems={initialRecommendations} />
     </div>
   );
 }
