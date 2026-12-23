@@ -69,7 +69,7 @@ function ViewportSync({
 
       gl.setPixelRatio(dpr);
       gl.setSize(width, height, false);
-      setSize(width, height, false);
+      setSize(width, height);
 
       const canvas = gl.domElement;
       canvas.style.width = "100%";
