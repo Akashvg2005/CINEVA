@@ -455,6 +455,14 @@ html[data-reduced-motion="true"] .cineva-skeleton::after {
   animation: none !important;
 }
 
+/* Hide floating navbar/concierge/footer during 3D auditorium fullscreen mode */
+html[data-seat-fullscreen="true"] header,
+html[data-seat-fullscreen="true"] footer,
+html[data-seat-fullscreen="true"] .no-print {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 @media print {
   body {
     background: #ffffff !important;

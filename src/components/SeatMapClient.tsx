@@ -104,6 +104,7 @@ export function SeatMapClient({
   const [preset, setPreset] = useState<CameraPreset>("wide");
   const [povSeat, setPovSeat] = useState<SeatDTO | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const auditoriumContainerRef = useRef<HTMLDivElement>(null);
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string>("");
@@ -136,24 +137,126 @@ export function SeatMapClient({
     return () => clearTimeout(id);
   }, []);
 
+  // Sync fullscreen state with native browser Fullscreen API (handles browser Esc cleanly)
   useEffect(() => {
+    const getFsElement = () =>
+      document.fullscreenElement ??
+      (document as Document & { webkitFullscreenElement?: Element | null })
+        .webkitFullscreenElement ??
+      null;
+
     const handleFsChange = () => {
-      if (!document.fullscreenElement && isFullscreen) {
-        // Keep viewport fullscreen controllable via button/Escape
+      const activeEl = getFsElement();
+      if (!activeEl) {
+        setIsFullscreen(false);
+      } else if (activeEl === auditoriumContainerRef.current) {
+        setIsFullscreen(true);
       }
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event("resize"));
+      });
     };
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isFullscreen) {
+        e.preventDefault();
+        const activeEl = getFsElement();
+        if (activeEl) {
+          const exit =
+            document.exitFullscreen?.bind(document) ??
+            (
+              document as Document & {
+                webkitExitFullscreen?: () => Promise<void>;
+              }
+            ).webkitExitFullscreen?.bind(document);
+          if (exit) {
+            Promise.resolve(exit()).catch(() => {});
+          }
+        }
         setIsFullscreen(false);
       }
     };
+
     document.addEventListener("fullscreenchange", handleFsChange);
+    document.addEventListener("webkitfullscreenchange", handleFsChange);
     window.addEventListener("keydown", handleKey);
     return () => {
       document.removeEventListener("fullscreenchange", handleFsChange);
+      document.removeEventListener("webkitfullscreenchange", handleFsChange);
       window.removeEventListener("keydown", handleKey);
     };
   }, [isFullscreen]);
+
+  // Lock page scroll and hide floating navbar/concierge while 3D seat map is fullscreen
+  useEffect(() => {
+    if (isFullscreen) {
+      document.documentElement.dataset.seatFullscreen = "true";
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      const t1 = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+      const t2 = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+        delete document.documentElement.dataset.seatFullscreen;
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+    delete document.documentElement.dataset.seatFullscreen;
+    const t = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+    return () => window.clearTimeout(t);
+  }, [isFullscreen]);
+
+  const enterFullscreen = useCallback(() => {
+    setViewMode("3d");
+    setIsFullscreen(true);
+    // Call native Fullscreen API directly inside user click gesture (required by Safari/Chrome)
+    const el = auditoriumContainerRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> })
+      | null;
+    const activeEl =
+      document.fullscreenElement ??
+      (document as Document & { webkitFullscreenElement?: Element | null })
+        .webkitFullscreenElement ??
+      null;
+    if (el && activeEl !== el) {
+      const req = el.requestFullscreen ?? el.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).catch(() => {
+          // Graceful fixed-viewport fullscreen fallback remains active
+        });
+      }
+    }
+  }, []);
+
+  const exitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    const activeEl =
+      document.fullscreenElement ??
+      (document as Document & { webkitFullscreenElement?: Element | null })
+        .webkitFullscreenElement ??
+      null;
+    if (activeEl) {
+      const exit =
+        document.exitFullscreen?.bind(document) ??
+        (
+          document as Document & {
+            webkitExitFullscreen?: () => Promise<void>;
+          }
+        ).webkitExitFullscreen?.bind(document);
+      if (exit) {
+        Promise.resolve(exit()).catch(() => {});
+      }
+    }
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }, [isFullscreen, enterFullscreen, exitFullscreen]);
 
   const refreshSeats = useCallback(async () => {
     if (!holderToken) return;
@@ -637,10 +740,7 @@ export function SeatMapClient({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setViewMode("3d");
-                  setIsFullscreen(true);
-                }}
+                onClick={enterFullscreen}
                 className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3.5 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-400/25 transition"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
@@ -669,7 +769,8 @@ export function SeatMapClient({
               povSeat={povSeat}
               reducedMotion={reducedMotion}
               isFullscreen={isFullscreen}
-              onToggleFullscreen={() => setIsFullscreen((f) => !f)}
+              containerRefExternal={auditoriumContainerRef}
+              onToggleFullscreen={toggleFullscreen}
               onExitPov={() => setPovSeat(null)}
               onToggleSeat={handleToggleSeat}
               fullscreenHud={
@@ -725,7 +826,7 @@ export function SeatMapClient({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setIsFullscreen(false)}
+                      onClick={exitFullscreen}
                       className="rounded-full px-4 py-1.5 text-xs font-semibold text-black transition hover:brightness-110"
                       style={{ backgroundColor: accent }}
                     >

@@ -446,6 +446,7 @@ export function Auditorium3D({
   povSeat = null,
   reducedMotion = false,
   isFullscreen = false,
+  containerRefExternal,
   onToggleFullscreen,
   onExitPov,
   onToggleSeat,
@@ -460,12 +461,14 @@ export function Auditorium3D({
   povSeat?: SeatDTO | null;
   reducedMotion?: boolean;
   isFullscreen?: boolean;
+  containerRefExternal?: React.RefObject<HTMLDivElement | null>;
   onToggleFullscreen?: () => void;
   onExitPov?: () => void;
   onToggleSeat: (seat: SeatDTO) => void;
   fullscreenHud?: ReactNode;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const internalRef = useRef<HTMLDivElement>(null);
+  const containerRef = containerRefExternal ?? internalRef;
   const controlsRef = useRef<OrbitControlsInstance | null>(null);
   const pointerLookRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [hoveredSeat, setHoveredSeat] = useState<SeatDTO | null>(null);
@@ -488,22 +491,6 @@ export function Auditorium3D({
     window.addEventListener("deviceorientation", onOrientation);
     return () => window.removeEventListener("deviceorientation", onOrientation);
   }, [povSeat]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-    if (isFullscreen) {
-      if (
-        document.fullscreenElement !== containerRef.current &&
-        containerRef.current.requestFullscreen
-      ) {
-        containerRef.current.requestFullscreen().catch(() => {
-          // Graceful fixed-viewport fallback if browser blocks native fullscreen
-        });
-      }
-    } else if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-  }, [isFullscreen]);
 
   const rowMarkers = useMemo(() => {
     const map = new Map<string, { y: number; z: number; minX: number }>();
@@ -531,8 +518,8 @@ export function Auditorium3D({
       }}
       className={
         isFullscreen
-          ? "fixed inset-0 z-50 h-screen w-screen overflow-hidden bg-[#050508]"
-          : "relative h-[480px] sm:h-[580px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#050508]"
+          ? "fixed inset-0 z-[90] h-[100dvh] w-screen overflow-hidden bg-[#0b0e12]"
+          : "relative h-[480px] sm:h-[580px] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[#0b0e12]"
       }
     >
       <Canvas
@@ -670,7 +657,11 @@ export function Auditorium3D({
       )}
 
       {hoveredSeat && (
-        <div className="pointer-events-none absolute bottom-3 left-3 rounded-xl border border-white/15 bg-black/80 px-3.5 py-2 text-xs backdrop-blur-md">
+        <div
+          className={`pointer-events-none absolute left-3 rounded-xl border border-white/15 bg-black/80 px-3.5 py-2 text-xs backdrop-blur-md ${
+            isFullscreen ? "bottom-24 sm:bottom-20" : "bottom-3"
+          }`}
+        >
           <span className="font-mono font-semibold text-white">
             Row {hoveredSeat.rowLabel} Seat {hoveredSeat.seatNumber}
           </span>{" "}
